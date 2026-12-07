@@ -6,8 +6,8 @@
 
 ## 下載
 
-- **1703 純淨版**：新增「隱藏手勢列」開關，不內建 Root。GitHub 正式版尚未公開。
-- [0006 一般版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0006)：目前可下載的不含 Root 舊版，不含後續的主畫面搜尋與最近任務修正。
+- **[1703 純淨版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1703-clean)**：新增「隱藏手勢列」開關，不內建 Root。
+- [0006 一般版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0006)：不含 Root 的舊版，不含後續的主畫面搜尋與最近任務修正。
 - **已停止支援的測試版**： [1614](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1614-thumbnailfix-ksu-test) 和 [0503](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0503-ksu-test) 的 KSU 測試包保留供比對，不建議用來取得 Root。
 
 ROM 為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302。下載後可用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath '你的 ROM.zip'`，與 GitHub 發行附件的 SHA-256 比對。
@@ -22,7 +22,7 @@ ROM 為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302
 
 ## 需要 Root 時
 
-Magisk 30.6 已在 1614 實機以 `su -c id` 驗證回傳 `uid=0(root)`；不是純淨版的內建功能，1703 也尚未驗證 Root。請用 [Magisk 官方安裝說明](https://topjohnwu.github.io/Magisk/install.html) 並選用**與目前系統同版的乾淨 boot 映像**，不要沿用舊版或 KSU 測試映像。如果無法進入 Download／Fastboot 模式，先確認有可用的還原方式，再考慮寫入修補映像。
+Magisk 30.6 已在 1614 實機以 `su -c id` 驗證回傳 `uid=0(root)`；機主也確認 1703 另行安裝 Magisk 後可正常使用 Root。純淨版不內建 Root。請用 [Magisk 官方安裝說明](https://topjohnwu.github.io/Magisk/install.html) 並選用**與目前系統同版的乾淨 boot 映像**，不要沿用舊版或 KSU 測試映像。如果無法進入 Download／Fastboot 模式，先確認有可用的還原方式，再考慮寫入修補映像。
 
 ## 刷機前
 
