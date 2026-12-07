@@ -2,31 +2,27 @@
 
 這是為 **Razer Phone 第一代（代號 `cheryl`）** 移植的非官方 PixelExperience 13，基於 Android 13。**不適用於 Razer Phone 2（`aura`）或其他機型。**
 
-> **非官方預發行版。** 1614 已在 Razer Phone 第一代實機開機，並通過最近使用的應用程式及主畫面搜尋測試。**KernelSU Root 尚未驗證。**
+> **不需要 Root 請選純淨版；需要 Root 請用 Magisk。** KernelSU Next 在本機的 1614 測試版無法使用，已停止支援。
 
-## 下載與版本選擇
+## 下載
 
-| 版本 | 適合誰 | 下載 |
-| --- | --- | --- |
-| **1614 最近任務修正版（KSU 測試）** | 想使用已驗證的最近任務與主畫面搜尋修正 | [發行說明與 ROM ZIP](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1614-thumbnailfix-ksu-test) |
-| 0006 一般版 | 不需要 Root，或要保留已驗證可開機的一般版 | [發行說明](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0006) |
-| 0503 KernelSU 測試版 | 需要舊版作為比對 | [發行說明與 ROM ZIP](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0503-ksu-test) |
+- **1703 純淨版**：新增「隱藏手勢列」開關，不內建 Root。GitHub 正式版尚未公開。
+- [0006 一般版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0006)：目前可下載的不含 Root 舊版，不含後續的主畫面搜尋與最近任務修正。
+- **已停止支援的測試版**： [1614](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1614-thumbnailfix-ksu-test) 和 [0503](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0503-ksu-test) 的 KSU 測試包保留供比對，不建議用來取得 Root。
 
-以上皆為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302。1614 內含 KernelSU Next 開機映像，但建置號不代表 Root 已啟用。
+ROM 為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302。下載後可用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath '你的 ROM.zip'`，與 GitHub 發行附件的 SHA-256 比對。
 
 ## 實機驗證
 
-- **1614 最近使用的應用程式**：可顯示縮圖卡片，點選「設定」卡片可切回設定頁面。
-- **1614 主畫面搜尋**：搜尋輸入框和結果列表可正常開啟，測試時未重現 Pixel 啟動器當機。
-- **先前版本**：0006 一般版已測試開機與指紋解鎖；0503 一般版已確認 NFC 與桌布更換可用。
+- **基本功能**：機主確認 120 Hz 顯示、觸控、相機、音訊、行動網路與 microSD 皆正常。
+- **1614**：最近使用的應用程式可顯示縮圖，點選卡片可切回應用程式；主畫面搜尋框和結果列表可正常開啟。
+- **先前版本**：0006 一般版已驗證開機與指紋解鎖；0503 一般版已確認 NFC 與桌布更換可用。
+- **1703 手勢列**：設定 → 系統 → 手勢 → 系統導覽 → 手勢導覽旁的齒輪 → 隱藏手勢列。預設顯示，切換只影響指示列，不停用導覽手勢。新開關已通過離線檢查，尚待實機驗證。
+- **未提供**：人臉解鎖。
 
-下載後可使用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath '你的 ROM.zip'`，與對應 GitHub 發行附件的 SHA-256 比對。
+## 需要 Root 時
 
-## 已知限制
-
-- **人臉解鎖**：未提供。
-- **KernelSU**：0006 一般版不包含；1614 已確認開機，但尚未驗證 Root。測試版發行附件未提供管理器 APK。
-- **其他功能**：120 Hz 顯示、觸控、相機、音訊、行動網路與 microSD 尚無完整測試紀錄。
+Magisk 30.6 已在 1614 實機以 `su -c id` 驗證回傳 `uid=0(root)`；不是純淨版的內建功能，1703 也尚未驗證 Root。請用 [Magisk 官方安裝說明](https://topjohnwu.github.io/Magisk/install.html) 並選用**與目前系統同版的乾淨 boot 映像**，不要沿用舊版或 KSU 測試映像。如果無法進入 Download／Fastboot 模式，先確認有可用的還原方式，再考慮寫入修補映像。
 
 ## 刷機前
 
