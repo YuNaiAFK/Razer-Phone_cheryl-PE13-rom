@@ -2,30 +2,37 @@
 
 這是為 **Razer Phone 第一代（代號 `cheryl`）** 移植的非官方 PixelExperience 13，基於 Android 13。**不適用於 Razer Phone 2（`aura`）或其他機型。**
 
-> **非官方預發行版。** 一般版已在實機開機，指紋解鎖已測試；0503 一般版的 NFC 與桌布更換也已確認可用。KernelSU 測試版的開機與 Root 尚待實機驗證。
+> **非官方預發行版。** 1614 已在 Razer Phone 第一代實機開機，並通過最近使用的應用程式及主畫面搜尋測試。**KernelSU Root 尚未驗證。**
 
 ## 下載與版本選擇
 
 | 版本 | 適合誰 | 下載 |
 | --- | --- | --- |
-| 0006 一般版 | 不需要 Root，想保留已驗證可開機的公開版本 | [發行說明](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0006) |
-| 0503 KernelSU 測試版 | 要測試 KernelSU Next，且有備份與可用的還原方式 | [發行說明與 ROM ZIP](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0503-ksu-test) |
+| **1614 最近任務修正版（KSU 測試）** | 想使用已驗證的最近任務與主畫面搜尋修正 | [發行說明與 ROM ZIP](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1614-thumbnailfix-ksu-test) |
+| 0006 一般版 | 不需要 Root，或要保留已驗證可開機的一般版 | [發行說明](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0006) |
+| 0503 KernelSU 測試版 | 需要舊版作為比對 | [發行說明與 ROM ZIP](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0503-ksu-test) |
 
-兩版皆為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302。0503 KernelSU 測試版沿用 0503 一般版的系統與 vendor，並換入整合 KernelSU Next 的開機映像。兩者可能顯示相同的 0503 建置號；**建置號不能用來判定 Root 是否啟用**。
+以上皆為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302。1614 內含 KernelSU Next 開機映像，但建置號不代表 Root 已啟用。
+
+## 實機驗證
+
+- **1614 最近使用的應用程式**：可顯示縮圖卡片，點選「設定」卡片可切回設定頁面。
+- **1614 主畫面搜尋**：搜尋輸入框和結果列表可正常開啟，測試時未重現 Pixel 啟動器當機。
+- **先前版本**：0006 一般版已測試開機與指紋解鎖；0503 一般版已確認 NFC 與桌布更換可用。
 
 下載後可使用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath '你的 ROM.zip'`，與對應 GitHub 發行附件的 SHA-256 比對。
 
 ## 已知限制
 
 - **人臉解鎖**：未提供。
-- **KernelSU**：0006 一般版不包含；0503 測試包已通過離線檢查，但尚未確認實機開機與 Root，發行附件也未提供管理器 APK。
+- **KernelSU**：0006 一般版不包含；1614 已確認開機，但尚未驗證 Root。測試版發行附件未提供管理器 APK。
 - **其他功能**：120 Hz 顯示、觸控、相機、音訊、行動網路與 microSD 尚無完整測試紀錄。
 
 ## 刷機前
 
 1. 確認裝置是 `cheryl`，並確認 Bootloader 解鎖狀態。解鎖可能會清除使用者資料；請先備份，不要為了備份才解鎖。
 2. 備份相片、檔案與應用程式資料；驗證器和重要聊天紀錄請另外使用應用程式內建功能匯出。備份完成後，保留目前系統可用的還原途徑。
-3. 一般版曾透過 Recovery 安裝並開機；0503 KernelSU 測試版的安裝與開機尚待驗證。建置會產生同版 `boot.img`，沒有獨立的 `recovery.img`；目前 GitHub 發行頁提供的是 **ROM ZIP**。不要使用其他機型的映像檔，也不要把 OTA ZIP 當成分割區映像檔直接刷入。
+3. 一般版曾透過 Recovery 安裝並開機；1614 也已在實機完成安裝並開機。建置會產生同版 `boot.img`，沒有獨立的 `recovery.img`；目前 GitHub 發行頁提供的是 **ROM ZIP**。不要使用其他機型的映像檔，也不要把 OTA ZIP 當成分割區映像檔直接刷入。
 
 ## 回報問題
 
