@@ -2,44 +2,30 @@
 
 這是為 **Razer Phone 第一代（代號 `cheryl`）** 移植的非官方 PixelExperience 13，基於 Android 13。**不適用於 Razer Phone 2（`aura`）或其他機型。**
 
-> **預發行測試版。** 刷機包已通過離線檢查，但尚未在實機驗證開機或硬體功能。不建議直接用作日常系統。
+> **非官方預發行版。** 一般版已在實機開機，指紋解鎖已測試；0503 一般版的 NFC 與桌布更換也已確認可用。KernelSU 測試版的開機與 Root 尚待實機驗證。
 
-## 下載
+## 下載與版本選擇
 
-- [下載 ROM ZIP（約 1.32 GiB）](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261207-0006/PixelExperience_cheryl-13.0-20261207-0006-UNOFFICIAL.zip)
-- [查看發行說明](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0006)
+| 版本 | 適合誰 | 下載 |
+| --- | --- | --- |
+| 0006 一般版 | 不需要 Root，想保留已驗證可開機的公開版本 | [發行說明](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0006) |
+| 0503 KernelSU 測試版 | 要測試 KernelSU Next，且有備份與可用的還原方式 | [發行說明與 ROM ZIP](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0503-ksu-test) |
 
-| 項目 | 資訊 |
-| --- | --- |
-| 建置版本 | `PixelExperience_cheryl-13.0-20261207-0006-UNOFFICIAL` |
-| 系統版本 | Android 13（API 33） |
-| 套件類型 | 完整 A/B OTA ZIP |
-| 核心版本 | Linux 4.4.302 |
-| 離線檢查 | ZIP 完整性通過；OTA 中繼資料標記為 `cheryl` |
+兩版皆為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302。0503 KernelSU 測試版沿用 0503 一般版的系統與 vendor，並換入整合 KernelSU Next 的開機映像。兩者可能顯示相同的 0503 建置號；**建置號不能用來判定 Root 是否啟用**。
 
-GitHub 發行附件提供 **SHA-256**，可用來檢查下載檔案是否完整。在 Windows PowerShell 中，進入 ZIP 所在的資料夾後執行：
-
-```powershell
-Get-FileHash -Algorithm SHA256 .\PixelExperience_cheryl-13.0-20261207-0006-UNOFFICIAL.zip
-```
-
-應與 GitHub 顯示的雜湊值一致：
-
-```text
-325b2f5fd60c2bb70df07487e724137f30293a2d09ebdb0f84ef8bdc026d430c
-```
+下載後可使用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath '你的 ROM.zip'`，與對應 GitHub 發行附件的 SHA-256 比對。
 
 ## 已知限制
 
-- **指紋解鎖**：已包含電源鍵指紋感應器的驅動、服務及韌體；錄入和解鎖尚未實測。
-- **人臉解鎖、KernelSU**：此發行版未包含。
-- **實機相容性**：首次開機、120 Hz 顯示、觸控、相機、音訊、行動網路與 microSD 尚未驗證。
+- **人臉解鎖**：未提供。
+- **KernelSU**：0006 一般版不包含；0503 測試包已通過離線檢查，但尚未確認實機開機與 Root，發行附件也未提供管理器 APK。
+- **其他功能**：120 Hz 顯示、觸控、相機、音訊、行動網路與 microSD 尚無完整測試紀錄。
 
 ## 刷機前
 
 1. 確認裝置是 `cheryl`，並確認 Bootloader 解鎖狀態。解鎖可能會清除使用者資料；請先備份，不要為了備份才解鎖。
 2. 備份相片、檔案與應用程式資料；驗證器和重要聊天紀錄請另外使用應用程式內建功能匯出。備份完成後，保留目前系統可用的還原途徑。
-3. 本版的 Recovery 安裝流程還沒實機確認。建置會產生同版 `boot.img`，沒有獨立的 `recovery.img`；目前 GitHub 發行頁提供的是 **ROM ZIP**。不要使用其他機型的映像檔，也不要把 OTA ZIP 當成分割區映像檔直接刷入。
+3. 一般版曾透過 Recovery 安裝並開機；0503 KernelSU 測試版的安裝與開機尚待驗證。建置會產生同版 `boot.img`，沒有獨立的 `recovery.img`；目前 GitHub 發行頁提供的是 **ROM ZIP**。不要使用其他機型的映像檔，也不要把 OTA ZIP 當成分割區映像檔直接刷入。
 
 ## 回報問題
 
