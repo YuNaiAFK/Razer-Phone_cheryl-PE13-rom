@@ -6,7 +6,7 @@
 
 ## 下載
 
-- **[1703 純淨版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1703-clean)**：新增「隱藏手勢列」開關，不內建 Root。
+- **[1703 純淨版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1703-clean)**：新增「隱藏手勢列」開關，不內建 Root。另提供 [同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261207-1703-clean/PixelExperience_cheryl-13.0-20261207-1703-clean-boot.img) 供需要 Magisk 的使用者下載。
 - [0006 一般版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0006)：不含 Root 的舊版，不含後續的主畫面搜尋與最近任務修正。
 - **已停止支援的測試版**： [1614](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1614-thumbnailfix-ksu-test) 和 [0503](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0503-ksu-test) 的 KSU 測試包保留供比對，不建議用來取得 Root。
 
@@ -22,13 +22,19 @@ ROM 為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302
 
 ## 需要 Root 時
 
-Magisk 30.6 已在 1614 實機以 `su -c id` 驗證回傳 `uid=0(root)`；機主也確認 1703 另行安裝 Magisk 後可正常使用 Root。純淨版不內建 Root。請用 [Magisk 官方安裝說明](https://topjohnwu.github.io/Magisk/install.html) 並選用**與目前系統同版的乾淨 boot 映像**，不要沿用舊版或 KSU 測試映像。如果無法進入 Download／Fastboot 模式，先確認有可用的還原方式，再考慮寫入修補映像。
+1703 純淨版不內建 Root。機主已確認自行安裝 Magisk 後可正常使用 Root；先前也已在 1614 用 Magisk 30.6 實測取得 `uid=0(root)`。
+
+1. 確認手機是 Razer Phone 第一代（`cheryl`），且目前執行 **1703**。下載 [1703 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261207-1703-clean/PixelExperience_cheryl-13.0-20261207-1703-clean-boot.img)；其他建置請使用各自同版的乾淨映像。
+2. 在要安裝 Root 的這台手機開啟 Magisk，選 **安裝 → 選擇並修補一個檔案**，再選剛下載的乾淨映像。這一步只產生修補檔，不會寫入分割區。
+3. 修補完成後，將 `Download` 資料夾裡的 `magisk_patched-*.img` 備份到電腦，並保留原始乾淨映像。確認 Bootloader 已解鎖且有可用的還原方式，再參考 [Magisk 官方安裝說明](https://topjohnwu.github.io/Magisk/install.html) 寫入。如果無法進入 Download／Fastboot 模式，先不要刷入。
+
+GitHub 只提供原始乾淨映像，不提供已修補的 boot。請勿使用其他手機、舊建置或 KSU 測試版的 boot。
 
 ## 刷機前
 
 1. 確認裝置是 `cheryl`，並確認 Bootloader 解鎖狀態。解鎖可能會清除使用者資料；請先備份，不要為了備份才解鎖。
 2. 備份相片、檔案與應用程式資料；驗證器和重要聊天紀錄請另外使用應用程式內建功能匯出。備份完成後，保留目前系統可用的還原途徑。
-3. 一般版曾透過 Recovery 安裝並開機；1614 也已在實機完成安裝並開機。建置會產生同版 `boot.img`，沒有獨立的 `recovery.img`；目前 GitHub 發行頁提供的是 **ROM ZIP**。不要使用其他機型的映像檔，也不要把 OTA ZIP 當成分割區映像檔直接刷入。
+3. 一般版曾透過 Recovery 安裝並開機；1614 也已在實機完成安裝並開機。建置會產生同版 `boot.img`，沒有獨立的 `recovery.img`；1703 發行頁提供 **ROM ZIP** 與選用的同版乾淨 **boot.img**；只安裝純淨 ROM 時不需要另外下載 boot.img。不要使用其他機型的映像檔，也不要把 OTA ZIP 當成分割區映像檔直接刷入。
 
 ## 回報問題
 
