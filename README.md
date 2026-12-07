@@ -6,8 +6,8 @@
 
 ## 下載
 
-- **[1703 純淨正式版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1703-clean)**：新增「隱藏手勢列」開關，不內建 Root。另提供 [同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261207-1703-clean/PixelExperience_cheryl-13.0-20261207-1703-clean-boot.img) 供需要 Magisk 的使用者下載。
-- **[1756 純淨測試版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1756-gesture-edge-clean)**：隱藏手勢列時，不再為指示列保留底部空間。已通過離線校驗；實機驗證完成前，建議日常使用 1703。
+- **[1756 純淨正式版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1756-gesture-edge-clean)**：隱藏手勢列時一併取消底部預留空間。另提供 [1756 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261207-1756-gesture-edge-clean/PixelExperience_cheryl-13.0-20261207-1756-clean-boot.img) 供自行修補。
+- [1703 純淨版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1703-clean)：上一版，已實測原有手勢列開關與 Magisk Root。
 - [0006 一般版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0006)：不含 Root 的舊版，不含後續的主畫面搜尋與最近任務修正。
 - **已停止支援的測試版**： [1614](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1614-thumbnailfix-ksu-test) 和 [0503](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0503-ksu-test) 的 KSU 測試包保留供比對，不建議用來取得 Root。
 
@@ -24,14 +24,14 @@ ROM 為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302
 
 路徑：**設定 → 系統 → 手勢 → 系統導覽 → 手勢導覽旁的齒輪 → 隱藏手勢列**。開關預設關閉。
 
-- **1703 正式版**：只隱藏指示列，應用程式下方仍可能留有空間。機主已確認開關可正常使用。
-- **1756 測試版**：開啟時也取消應用程式下方的導航列預留空間，讓內容延伸到底緣；手勢感應區保留。關閉後恢復原本配置。底部留白、返回、回到主畫面及最近任務手勢仍待 1756 實機驗證。
+- **1703**：只隱藏指示列，應用程式下方仍可能留有空間。機主已確認開關可正常使用。
+- **1756 正式版**：開啟時也取消應用程式下方的導航列預留空間，讓內容延伸到底緣；手勢感應區保留。關閉後恢復原本配置。底部留白、返回、回到主畫面及最近任務手勢仍待 1756 實機驗證。
 
 ## 需要 Root 時
 
 1703 純淨版不內建 Root。機主已確認自行安裝 Magisk 後可正常使用 Root；先前也已在 1614 用 Magisk 30.6 實測取得 `uid=0(root)`。
 
-1. 確認手機是 Razer Phone 第一代（`cheryl`），且目前執行 **1703**。下載 [1703 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261207-1703-clean/PixelExperience_cheryl-13.0-20261207-1703-clean-boot.img)；其他建置請使用各自同版的乾淨映像；1756 發行附件目前只有 ROM ZIP，請勿用 1703 的 boot.img 修補或刷入 1756。
+1. 確認手機是 Razer Phone 第一代（`cheryl`），且目前執行 **1703**。下載 [1703 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261207-1703-clean/PixelExperience_cheryl-13.0-20261207-1703-clean-boot.img)；如果目前執行 **1756**，請下載 [1756 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261207-1756-gesture-edge-clean/PixelExperience_cheryl-13.0-20261207-1756-clean-boot.img)。不同建置的 boot 映像不要混用。
 2. 在要安裝 Root 的這台手機開啟 Magisk，選 **安裝 → 選擇並修補一個檔案**，再選剛下載的乾淨映像。這一步只產生修補檔，不會寫入分割區。
 3. 修補完成後，將 `Download` 資料夾裡的 `magisk_patched-*.img` 備份到電腦，並保留原始乾淨映像。確認 Bootloader 已解鎖且有可用的還原方式，再參考 [Magisk 官方安裝說明](https://topjohnwu.github.io/Magisk/install.html) 寫入。如果無法進入 Download／Fastboot 模式，先不要刷入。
 
@@ -41,7 +41,7 @@ GitHub 只提供原始乾淨映像，不提供已修補的 boot。請勿使用�
 
 1. 確認裝置是 `cheryl`，並確認 Bootloader 解鎖狀態。解鎖可能會清除使用者資料；請先備份，不要為了備份才解鎖。
 2. 備份相片、檔案與應用程式資料；驗證器和重要聊天紀錄請另外使用應用程式內建功能匯出。備份完成後，保留目前系統可用的還原途徑。
-3. 一般版曾透過 Recovery 安裝並開機；1614 也已在實機完成安裝並開機。建置會產生同版 `boot.img`，沒有獨立的 `recovery.img`；1703 發行頁提供 **ROM ZIP** 與選用的同版乾淨 **boot.img**；只安裝純淨 ROM 時不需要另外下載 boot.img。不要使用其他機型的映像檔，也不要把 OTA ZIP 當成分割區映像檔直接刷入。
+3. 一般版曾透過 Recovery 安裝並開機；1614 也已在實機完成安裝並開機。建置會產生同版 `boot.img`，沒有獨立的 `recovery.img`；1703 與 1756 發行頁皆提供 **ROM ZIP** 與選用的同版乾淨 **boot.img**；只安裝純淨 ROM 時不需要另外下載 boot.img。不要使用其他機型的映像檔，也不要把 OTA ZIP 當成分割區映像檔直接刷入。
 
 ## 回報問題
 
