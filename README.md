@@ -6,6 +6,9 @@
 
 ## 下載
 
+- **[1624 充電降速測試版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-1624-charge90-test-clean)**：90% 起降低電池充電電流，90% 前維持原廠分段；純淨版、不內建 Root。
+- [0231 指紋恢復測試版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-0231-fpc-resume-test)：用於驗證長時間待機後的指紋喚醒，問題仍可能重現。
+
 - **[0056 純淨正式版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-0056-mtp-fix-clean)**：修正 USB 檔案傳輸重複顯示儲存空間。另提供 [0056 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261208-0056-mtp-fix-clean/PixelExperience_cheryl-13.0-20261208-0056-clean-boot.img) 供自行用 Magisk 修補。
 - **[1756 純淨版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1756-gesture-edge-clean)**：隱藏手勢列時一併取消底部預留空間。另提供 [1756 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261207-1756-gesture-edge-clean/PixelExperience_cheryl-13.0-20261207-1756-clean-boot.img) 供自行修補。
 - [1703 純淨版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1703-clean)：上一版，已實測原有手勢列開關與 Magisk Root。
@@ -13,6 +16,16 @@
 - **已停止支援的測試版**： [1614](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1614-thumbnailfix-ksu-test) 和 [0503](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-0503-ksu-test) 的 KSU 測試包保留供比對，不建議用來取得 Root。
 
 ROM 為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302。下載後可用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath '你的 ROM.zip'`，與 GitHub 發行附件的 SHA-256 比對。
+
+## 1624：90% 起降低充電電流
+
+| 電量 | 電池側充電電流目標 |
+| --- | ---: |
+| 0–25% | 3.9 A（原廠） |
+| 26–89% | 1.9 A（原廠） |
+| 90–100% | 1.0 A |
+
+數值是電池側電流目標，不是 USB 輸入電流或保證功率。保留原有的充滿終止、回充閾值和溫控，充滿後不持續涓流充電。也保留 PPS 限流修正和診斷記錄，未強制提高 PPS 電壓。已離線檢查最終 OTA 的開機映像與核心電流表；90% 切換時的實際電流、充滿停止及關機充電仍待實機驗證。
 
 ## 實機驗證
 
@@ -25,7 +38,7 @@ ROM 為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302
 
 ## 已知問題
 
-**已知問題：** 長時間待機後，指紋辨識仍可能失效。另一次自動重啟前記錄到關機鬧鐘服務崩潰；尚未確認兩者有關。
+長時間待機後，指紋辨識仍可能失效。關機鬧鐘服務的初始化順序已在後續建置修正，但尚未確認它與指紋問題有關。
 
 ## 隱藏手勢列
 
