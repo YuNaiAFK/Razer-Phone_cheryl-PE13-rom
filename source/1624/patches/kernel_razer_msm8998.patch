@@ -1,0 +1,156 @@
+diff --git a/drivers/input/fingerprint/fpc1020_tee/fpc1020_platform_tee.c b/drivers/input/fingerprint/fpc1020_tee/fpc1020_platform_tee.c
+index f44f501879efad8481d5af0e5d567910ab998e4c..11ed9a85e0eb579371073c8a6a05159025715331 100644
+--- a/drivers/input/fingerprint/fpc1020_tee/fpc1020_platform_tee.c
++++ b/drivers/input/fingerprint/fpc1020_tee/fpc1020_platform_tee.c
+@@ -428,6 +428,14 @@ static int fpc1020_resume(struct device *dev)
+ 
+ 	enable_irq(gpio_to_irq(fpc1020->irq_gpio));
+ 
++	/*
++	 * The IRQ is rising-edge triggered. If the sensor asserted it while
++	 * suspended and the line is still high, there may be no new edge.
++	 * Wake the HAL's poller so it can acknowledge the pending event.
++	 */
++	if (gpio_get_value(fpc1020->irq_gpio) > 0)
++		sysfs_notify(&dev->kobj, NULL, dev_attr_irq.attr.name);
++
+ 	return 0;
+ }
+ 
+diff --git a/drivers/power/supply/qcom/smb-lib.c b/drivers/power/supply/qcom/smb-lib.c
+index e5ac66e0195a70ab3adcfec15470ca27589187c9..64d4d7c554855f6cd95ef558a1b1b1c8918ba42f 100644
+--- a/drivers/power/supply/qcom/smb-lib.c
++++ b/drivers/power/supply/qcom/smb-lib.c
+@@ -1706,6 +1706,8 @@ int smblib_get_prop_batt_charge_type(struct smb_charger *chg,
+ 		val->intval = POWER_SUPPLY_CHARGE_TYPE_NONE;
+ 	}
+ 
++	dev_info_ratelimited(chg->dev, "PPSDIAG charge_type=%d phase_reg=0x%02x pd_active=%d\n",
++			val->intval, stat, chg->pd_active);
+ 	return rc;
+ }
+ 
+@@ -1783,6 +1785,8 @@ int smblib_get_prop_input_current_limited(struct smb_charger *chg,
+ 		return rc;
+ 	}
+ 	val->intval = (stat & SOFT_ILIMIT_BIT) || chg->is_hdc;
++	dev_info_ratelimited(chg->dev, "PPSDIAG input_limited=%d aicl_reg=0x%02x hdc=%d pd_active=%d\n",
++			val->intval, stat, chg->is_hdc, chg->pd_active);
+ 	return 0;
+ }
+ 
+@@ -2765,10 +2769,12 @@ int smblib_set_prop_pd_current_max(struct smb_charger *chg,
+ {
+ 	int rc;
+ 
+-	if (chg->pd_active)
+-		rc = vote(chg->usb_icl_votable, PD_VOTER, true, val->intval);
+-	else
+-		rc = -EPERM;
++	if (!chg->pd_active)
++		return -EPERM;
++
++	/* The negotiated PD current can exceed the charger's ICL range. */
++	rc = vote(chg->usb_icl_votable, PD_VOTER, true,
++		  min(val->intval, chg->param.usb_icl.max_u));
+ 
+ 	return rc;
+ }
+diff --git a/drivers/power/supply/qcom/step-chg-jeita.c b/drivers/power/supply/qcom/step-chg-jeita.c
+index 681cc0d19c194b1ce04593fc616dac654f976082..67955c56ba9fd65ff5df01b46469b0aabc1fcbf2 100644
+--- a/drivers/power/supply/qcom/step-chg-jeita.c
++++ b/drivers/power/supply/qcom/step-chg-jeita.c
+@@ -92,7 +92,8 @@ static struct step_chg_cfg step_chg_config = {
+ 	.fcc_cfg	= {
+ 		/* SOC_LOW	SOC_HIGH	FCC */
+ 		{0,		25,		3900000},
+-		{26,		100,		1900000},
++		{26,		89,		1900000},
++		{90,		100,		1000000},
+ 	},
+ #else
+ 	.psy_prop	= POWER_SUPPLY_PROP_VOLTAGE_NOW,
+diff --git a/drivers/usb/pd/policy_engine.c b/drivers/usb/pd/policy_engine.c
+index 540498548978104e609e90fbc0b6e218827a549e..8a1c749bd0e9ffe6d1b08f39aa920b531806dc56 100644
+--- a/drivers/usb/pd/policy_engine.c
++++ b/drivers/usb/pd/policy_engine.c
+@@ -3431,27 +3431,31 @@ static ssize_t select_pdo_store(struct device *dev,
+ 		struct device_attribute *attr, const char *buf, size_t size)
+ {
+ 	struct usbpd *pd = dev_get_drvdata(dev);
+-	int src_cap_id;
+-	int pdo, uv = 0, ua = 0;
++	int src_cap_id = -1;
++	int pdo = -1, uv = 0, ua = 0;
+ 	int ret;
++	const char *reason = "applied";
+ 
+ 	mutex_lock(&pd->swap_lock);
+ 
+ 	/* Only allowed if we are already in explicit sink contract */
+ 	if (pd->current_state != PE_SNK_READY || !is_sink_tx_ok(pd)) {
+ 		usbpd_err(&pd->dev, "select_pdo: Cannot select new PDO yet\n");
++		reason = "not-ready-or-tx-blocked";
+ 		ret = -EBUSY;
+ 		goto out;
+ 	}
+ 
+ 	ret = sscanf(buf, "%d %d %d %d", &src_cap_id, &pdo, &uv, &ua);
+ 	if (ret != 2 && ret != 4) {
++		reason = "invalid-format";
+ 		usbpd_err(&pd->dev, "select_pdo: Must specify <src cap id> <PDO> [<uV> <uA>]\n");
+ 		ret = -EINVAL;
+ 		goto out;
+ 	}
+ 
+ 	if (src_cap_id != pd->src_cap_id) {
++		reason = "stale-source-capabilities";
+ 		usbpd_err(&pd->dev, "select_pdo: src_cap_id mismatch.  Requested:%d, current:%d\n",
+ 				src_cap_id, pd->src_cap_id);
+ 		ret = -EINVAL;
+@@ -3459,14 +3463,20 @@ static ssize_t select_pdo_store(struct device *dev,
+ 	}
+ 
+ 	if (pdo < 1 || pdo > 7) {
++		reason = "invalid-pdo";
+ 		usbpd_err(&pd->dev, "select_pdo: invalid PDO:%d\n", pdo);
+ 		ret = -EINVAL;
+ 		goto out;
+ 	}
+ 
+ 	ret = pd_select_pdo(pd, pdo, uv, ua);
+-	if (ret)
++	if (ret) {
++		reason = "request-validation";
+ 		goto out;
++	}
++
++	dev_info_ratelimited(dev, "PPSDIAG request pdo=%d uv=%d ua=%d active_pdo=%d active_uv=%d\n",
++			pdo, uv, ua, pd->selected_pdo, pd->current_voltage);
+ 
+ 	reinit_completion(&pd->is_ready);
+ 	pd->send_request = true;
+@@ -3476,6 +3486,7 @@ static ssize_t select_pdo_store(struct device *dev,
+ 	if (!wait_for_completion_timeout(&pd->is_ready,
+ 			msecs_to_jiffies(1000))) {
+ 		usbpd_err(&pd->dev, "select_pdo: request timed out\n");
++		reason = "transition-timeout";
+ 		ret = -ETIMEDOUT;
+ 		goto out;
+ 	}
+@@ -3483,11 +3494,15 @@ static ssize_t select_pdo_store(struct device *dev,
+ 	/* determine if request was accepted/rejected */
+ 	if (pd->selected_pdo != pd->requested_pdo ||
+ 			pd->current_voltage != pd->requested_voltage) {
++		reason = "request-not-applied";
+ 		usbpd_err(&pd->dev, "select_pdo: request rejected\n");
+ 		ret = -EINVAL;
+ 	}
+ 
+ out:
++	dev_info_ratelimited(dev, "PPSDIAG result=%s rc=%d pdo=%d uv=%d ua=%d active_pdo=%d active_uv=%d state=%d\n",
++			reason, ret, pdo, uv, ua, pd->selected_pdo,
++			pd->current_voltage, pd->current_state);
+ 	pd->send_request = false;
+ 	mutex_unlock(&pd->swap_lock);
+ 	return ret ? ret : size;

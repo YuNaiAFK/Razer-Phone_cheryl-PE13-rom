@@ -67,6 +67,10 @@ GitHub 只提供原始乾淨映像，不提供已修補的 boot。請勿使用�
 
 請透過 [GitHub Issues](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/issues) 提供建置版本、原系統版本、操作步驟，以及相關錯誤訊息。貼上記錄前，請移除裝置序號、帳號及其他個人資訊。
 
+## 原始碼
+
+[1624 原始碼、固定上游版本與建置說明](source/1624/README.md)。
+
 ## 上游專案
 
 - [PixelExperience 13 原始碼清單](https://github.com/PixelExperience/manifest/tree/thirteen)
