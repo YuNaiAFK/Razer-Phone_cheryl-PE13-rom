@@ -6,7 +6,7 @@
 
 ## 下載
 
-- **[1624 充電降速正式版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-1624-charge90-test-clean)**：90% 起降低電池充電電流，90% 前維持原廠分段；純淨版、不內建 Root。
+- **[1624 充電降速正式版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-1624-charge90-test-clean)**：90% 起降低電池充電電流，90% 前維持原廠分段；純淨版、不內建 Root。另提供 [1624 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261208-1624-charge90-test-clean/PixelExperience_cheryl-13.0-20261208-1624-clean-boot.img) 供自行用 Magisk 修補。
 - [0231 指紋恢復測試版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-0231-fpc-resume-test)：用於驗證長時間待機後的指紋喚醒，問題仍可能重現。
 
 - **[0056 純淨正式版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-0056-mtp-fix-clean)**：修正 USB 檔案傳輸重複顯示儲存空間。另提供 [0056 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261208-0056-mtp-fix-clean/PixelExperience_cheryl-13.0-20261208-0056-clean-boot.img) 供自行用 Magisk 修補。
@@ -49,9 +49,9 @@ ROM 為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302
 
 ## 需要 Root 時
 
-1703 純淨版不內建 Root。機主已確認自行安裝 Magisk 後可正常使用 Root；先前也已在 1614 用 Magisk 30.6 實測取得 `uid=0(root)`。
+純淨版不內建 Root。1703 已實測 Magisk Root；1614 也曾使用 Magisk 30.6 取得 `uid=0(root)`。
 
-1. 確認手機是 Razer Phone 第一代（`cheryl`），且目前執行 **1703**。下載 [1703 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261207-1703-clean/PixelExperience_cheryl-13.0-20261207-1703-clean-boot.img)；如果目前執行 **1756**，請下載 [1756 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261207-1756-gesture-edge-clean/PixelExperience_cheryl-13.0-20261207-1756-clean-boot.img)。如果目前執行 **0056**，請下載 [0056 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261208-0056-mtp-fix-clean/PixelExperience_cheryl-13.0-20261208-0056-clean-boot.img)。不同建置的 boot 映像不要混用。
+1. 確認手機是 Razer Phone 第一代（`cheryl`），並在「設定 → 關於手機」確認建置版本。執行 **1624** 時，下載 [1624 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261208-1624-charge90-test-clean/PixelExperience_cheryl-13.0-20261208-1624-clean-boot.img)；執行 **1703** 時，下載 [1703 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261207-1703-clean/PixelExperience_cheryl-13.0-20261207-1703-clean-boot.img)；如果目前執行 **1756**，請下載 [1756 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261207-1756-gesture-edge-clean/PixelExperience_cheryl-13.0-20261207-1756-clean-boot.img)。如果目前執行 **0056**，請下載 [0056 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261208-0056-mtp-fix-clean/PixelExperience_cheryl-13.0-20261208-0056-clean-boot.img)。不同建置的 boot 映像不要混用。
 2. 在要安裝 Root 的這台手機開啟 Magisk，選 **安裝 → 選擇並修補一個檔案**，再選剛下載的乾淨映像。這一步只產生修補檔，不會寫入分割區。
 3. 修補完成後，將 `Download` 資料夾裡的 `magisk_patched-*.img` 備份到電腦，並保留原始乾淨映像。確認 Bootloader 已解鎖且有可用的還原方式，再參考 [Magisk 官方安裝說明](https://topjohnwu.github.io/Magisk/install.html) 寫入。如果無法進入 Download／Fastboot 模式，先不要刷入。
 
@@ -61,7 +61,7 @@ GitHub 只提供原始乾淨映像，不提供已修補的 boot。請勿使用�
 
 1. 確認裝置是 `cheryl`，並確認 Bootloader 解鎖狀態。解鎖可能會清除使用者資料；請先備份，不要為了備份才解鎖。
 2. 備份相片、檔案與應用程式資料；驗證器和重要聊天紀錄請另外使用應用程式內建功能匯出。備份完成後，保留目前系統可用的還原途徑。
-3. 一般版曾透過 Recovery 安裝並開機；1614 也已在實機完成安裝並開機。建置會產生同版 `boot.img`，沒有獨立的 `recovery.img`；1703、1756 與 0056 發行頁皆提供 **ROM ZIP** 與選用的同版乾淨 **boot.img**；只安裝純淨 ROM 時不需要另外下載 boot.img。不要使用其他機型的映像檔，也不要把 OTA ZIP 當成分割區映像檔直接刷入。
+3. 一般版曾透過 Recovery 安裝並開機；1614 也已在實機完成安裝並開機。建置會產生同版 `boot.img`，沒有獨立的 `recovery.img`；1624、0056、1756 與 1703 的發行頁皆提供 **ROM ZIP** 與選用的同版乾淨 **boot.img**；只安裝純淨 ROM 時不需要另外下載 boot.img。不要使用其他機型的映像檔，也不要把 OTA ZIP 當成分割區映像檔直接刷入。
 
 ## 回報問題
 
