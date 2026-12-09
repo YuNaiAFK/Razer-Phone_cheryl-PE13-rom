@@ -6,7 +6,7 @@
 
 ## 下載
 
-- **[1624 充電降速測試版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-1624-charge90-test-clean)**：90% 起降低電池充電電流，90% 前維持原廠分段；純淨版、不內建 Root。
+- **[1624 充電降速正式版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-1624-charge90-test-clean)**：90% 起降低電池充電電流，90% 前維持原廠分段；純淨版、不內建 Root。
 - [0231 指紋恢復測試版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-0231-fpc-resume-test)：用於驗證長時間待機後的指紋喚醒，問題仍可能重現。
 
 - **[0056 純淨正式版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-0056-mtp-fix-clean)**：修正 USB 檔案傳輸重複顯示儲存空間。另提供 [0056 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261208-0056-mtp-fix-clean/PixelExperience_cheryl-13.0-20261208-0056-clean-boot.img) 供自行用 Magisk 修補。
