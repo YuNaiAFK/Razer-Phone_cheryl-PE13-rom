@@ -1,0 +1,24 @@
+diff --git a/config/common.mk b/config/common.mk
+index fc8daa5c5a353accd3622d64b092e417ebb53ac0..6b5ca32963f17f57edc318d0ca5bfe8f480da48c 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -214,7 +214,7 @@ $(call inherit-product, vendor/aosp/config/bootanimation.mk)
+ $(call inherit-product, vendor/aosp/config/fonts.mk)
+ 
+ # GMS
+-$(call inherit-product, vendor/gms/products/gms.mk)
++$(call inherit-product, vendor/gms/config.mk)
+ 
+ # OTA
+ $(call inherit-product, vendor/aosp/config/ota.mk)
+diff --git a/rro_overlays/PixelFwResOverlay/res/values/strings.xml b/rro_overlays/PixelFwResOverlay/res/values/strings.xml
+index 131224f420aef31a901d3105d5c26e1c23ead514..5f4b387a55171aa958fa27831b484130d92d6f93 100644
+--- a/rro_overlays/PixelFwResOverlay/res/values/strings.xml
++++ b/rro_overlays/PixelFwResOverlay/res/values/strings.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+     <string name="config_deviceProvisioningPackage">com.google.android.apps.work.oobconfig</string>
+-    <string name="config_wallpaperCropperPackage">com.google.android.apps.wallpaper</string>
++    <string name="config_wallpaperCropperPackage">com.android.wallpaper</string>
+ </resources>

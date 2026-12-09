@@ -1,0 +1,2 @@
+patches/*.patch -text -whitespace
+*.tsv text eol=lf

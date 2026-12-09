@@ -1,0 +1,47 @@
+diff --git a/model/PrivateVolume.cpp b/model/PrivateVolume.cpp
+index c794a8cdb5bbf91ceba3f2e949aed45220ebad91..b5c4d52b101723278ffb8ba03aa4e9c52c057575 100644
+--- a/model/PrivateVolume.cpp
++++ b/model/PrivateVolume.cpp
+@@ -23,6 +23,7 @@
+ #include "fs/F2fs.h"
+ 
+ #include <android-base/logging.h>
++#include <android-base/properties.h>
+ #include <android-base/stringprintf.h>
+ #include <cutils/fs.h>
+ #include <libdm/dm.h>
+@@ -50,6 +51,11 @@ namespace vold {
+ static const unsigned int kMajorBlockLoop = 7;
+ static const unsigned int kMajorBlockMmc = 179;
+ 
++static bool isCherylSdPrivateVolume(dev_t device) {
++    return major(device) == kMajorBlockMmc &&
++           android::base::GetProperty("ro.product.device", "") == "cheryl";
++}
++
+ PrivateVolume::PrivateVolume(dev_t device, const KeyBuffer& keyRaw)
+     : VolumeBase(Type::kPrivate), mRawDevice(device), mKeyRaw(keyRaw) {
+     setId(StringPrintf("private:%u,%u", major(device), minor(device)));
+@@ -163,7 +169,8 @@ status_t PrivateVolume::doMount() {
+             return -EIO;
+         }
+ 
+-        if (ext4::Mount(mDmDevPath, mPath, false, false, true, "", true)) {
++        const char* opts = isCherylSdPrivateVolume(mRawDevice) ? "adopted_swcrypt_read" : "";
++        if (ext4::Mount(mDmDevPath, mPath, false, false, true, opts, true)) {
+             PLOG(ERROR) << getId() << " failed to mount";
+             return -EIO;
+         }
+@@ -239,8 +246,10 @@ status_t PrivateVolume::doFormat(const std::string& fsType) {
+     if (fsType == "auto") {
+         // For now, assume that all MMC devices are flash-based SD cards, and
+         // give everyone else ext4 because sysfs rotational isn't reliable.
+-        // Additionally, prefer f2fs for loop-based devices
+-        if ((major(mRawDevice) == kMajorBlockMmc ||
++        // Cheryl's kernel supports file encryption on ext4, not f2fs.
++        // On other devices, also prefer f2fs on loop devices.
++        if (!isCherylSdPrivateVolume(mRawDevice) &&
++            (major(mRawDevice) == kMajorBlockMmc ||
+              major(mRawDevice) == kMajorBlockLoop ||
+              IsVirtioBlkDevice(major(mRawDevice))) && f2fs::IsSupported()) {
+             resolvedFsType = "f2fs";

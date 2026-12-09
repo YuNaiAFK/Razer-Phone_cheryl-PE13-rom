@@ -1,0 +1,210 @@
+diff --git a/AndroidProducts.mk b/AndroidProducts.mk
+index 6b97546ae2b878bfc46b2d5b5d4c14eaeaabe3e6..581bba4fdcf455fefe6dfb558ed7b30af0d5afaf 100644
+--- a/AndroidProducts.mk
++++ b/AndroidProducts.mk
+@@ -15,4 +15,6 @@
+ #
+ 
+ PRODUCT_MAKEFILES := \
+-    $(LOCAL_DIR)/lineage_cheryl.mk
++    $(LOCAL_DIR)/aosp_cheryl.mk
++
++COMMON_LUNCH_CHOICES := aosp_cheryl-userdebug
+diff --git a/aosp_cheryl.mk b/aosp_cheryl.mk
+new file mode 100644
+index 0000000000000000000000000000000000000000..044de3707916dd74974723f5830c9f81e3b2542d
+--- /dev/null
++++ b/aosp_cheryl.mk
+@@ -0,0 +1,59 @@
++#
++# Copyright (C) 2019 The LineageOS Project
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++#      http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++#
++
++# Boot animation
++TARGET_SCREEN_HEIGHT := 2560
++TARGET_SCREEN_WIDTH := 1440
++
++# Inherit 64-bit configs
++$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
++
++# Inherit from those products. Most specific first.
++$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
++
++# The archived Face Unlock dependency is unavailable; keep this feature off.
++TARGET_FACE_UNLOCK_SUPPORTED := false
++
++# Inherit common PixelExperience configuration.
++$(call inherit-product, vendor/aosp/config/common_full_phone.mk)
++
++# Inherit device configuration
++$(call inherit-product, device/razer/cheryl/device.mk)
++
++# Device identifier. This must come after all inclusions
++TARGET_BOOT_ANIMATION_RES := 1080
++TARGET_USES_AOSP_RECOVERY := true
++WITH_GMS := true
++
++PRODUCT_NAME := aosp_cheryl
++PRODUCT_DEVICE := cheryl
++PRODUCT_BRAND := razer
++PRODUCT_MODEL := Phone
++PRODUCT_MANUFACTURER := Razer
++
++PRODUCT_GMS_CLIENTID_BASE := android-razer
++
++PRODUCT_BUILD_PROP_OVERRIDES += \
++    PRIVATE_BUILD_DESC="cheryl-user 7.1.1 NMF26X-RZR-180118 3005 release-keys"
++
++BUILD_FINGERPRINT := razer/cheryl/cheryl:7.1.1/NMF26X-RZR-180118/3005:user/release-keys
++
++# ThemePicker is a privileged system_ext app; its allowlist must be on system_ext.
++PRODUCT_COPY_FILES += \
++    device/razer/cheryl/privapp-permissions-cheryl-themepicker.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-cheryl-themepicker.xml
++
++# Match Pixel Launcher search icon colors without changing its APK signature.
++PRODUCT_PACKAGES += CherylLauncherSearchFix
+diff --git a/device.mk b/device.mk
+index 758beebf3af0315d694518578bcecdb15831c240..d8405bf0005054b9f88bed9252c8a8d0b3fae8ae 100644
+--- a/device.mk
++++ b/device.mk
+@@ -294,6 +294,7 @@ PRODUCT_PACKAGES += \
+ 
+ # NFC
+ PRODUCT_PACKAGES += \
++    NfcNci \
+     com.android.nfc_extras \
+     Tag
+ 
+diff --git a/doze/Android.bp b/doze/Android.bp
+index 4dd805d8a21cf7ab8be625803ea397eb16aa1a61..45a35b9ff17361fbca3da9b549740e6d76212f56 100644
+--- a/doze/Android.bp
++++ b/doze/Android.bp
+@@ -14,7 +14,7 @@ android_app {
+     privileged: true,
+ 
+     static_libs: [
+-        "org.lineageos.settings.resources",
++        "org.pixelexperience.settings.resources",
+     ],
+ 
+     optimize: {
+diff --git a/privapp-permissions-cheryl-themepicker.xml b/privapp-permissions-cheryl-themepicker.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..da6e947f0a0baf284b4c1ad6252342136c42b084
+--- /dev/null
++++ b/privapp-permissions-cheryl-themepicker.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<permissions>
++    <privapp-permissions package="com.android.wallpaper">
++        <permission name="android.permission.BIND_WALLPAPER" />
++        <permission name="android.permission.CHANGE_OVERLAY_PACKAGES" />
++        <permission name="android.permission.MODIFY_DAY_NIGHT_MODE" />
++        <permission name="android.permission.READ_WALLPAPER_INTERNAL" />
++        <permission name="android.permission.SET_WALLPAPER_COMPONENT" />
++        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
++    </privapp-permissions>
++</permissions>
+diff --git a/rro_overlays/CherylLauncherSearchFix/Android.bp b/rro_overlays/CherylLauncherSearchFix/Android.bp
+new file mode 100644
+index 0000000000000000000000000000000000000000..660af84b967a7f65e118b85b44d5e543b994a8a0
+--- /dev/null
++++ b/rro_overlays/CherylLauncherSearchFix/Android.bp
+@@ -0,0 +1,4 @@
++runtime_resource_overlay {
++    name: "CherylLauncherSearchFix",
++    product_specific: true,
++}
+diff --git a/rro_overlays/CherylLauncherSearchFix/AndroidManifest.xml b/rro_overlays/CherylLauncherSearchFix/AndroidManifest.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..08be28a60c2427090b2a30ab19d09dd8c2c11fa5
+--- /dev/null
++++ b/rro_overlays/CherylLauncherSearchFix/AndroidManifest.xml
+@@ -0,0 +1,6 @@
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    package="org.cheryl.overlay.launchersearch">
++    <application android:hasCode="false" />
++    <overlay android:targetPackage="com.google.android.apps.nexuslauncher"
++        android:isStatic="true" android:priority="10" />
++</manifest>
+diff --git a/rro_overlays/CherylLauncherSearchFix/res/drawable-night/ic_search.xml b/rro_overlays/CherylLauncherSearchFix/res/drawable-night/ic_search.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..543da8ccfe933760024d844cd05ce9d69e14087c
+--- /dev/null
++++ b/rro_overlays/CherylLauncherSearchFix/res/drawable-night/ic_search.xml
+@@ -0,0 +1,7 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp" android:height="24dp"
++    android:viewportWidth="24" android:viewportHeight="24">
++    <!-- Avoid a private framework attribute ID from the stock Pixel framework. -->
++    <path android:fillColor="#FFC4C7C5"
++        android:pathData="M20.49,19l-5.73,-5.73C15.53,12.2 16,10.91 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.41,0 2.7,-0.47 3.77,-1.24L19,20.49 20.49,19zM5,9.5C5,7.01 7.01,5 9.5,5S14,7.01 14,9.5 11.99,14 9.5,14 5,11.99 5,9.5z" />
++</vector>
+diff --git a/rro_overlays/CherylLauncherSearchFix/res/drawable/ic_search.xml b/rro_overlays/CherylLauncherSearchFix/res/drawable/ic_search.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..9e8b2b4424dc02ced1943b87621e78ad683d2bdf
+--- /dev/null
++++ b/rro_overlays/CherylLauncherSearchFix/res/drawable/ic_search.xml
+@@ -0,0 +1,7 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp" android:height="24dp"
++    android:viewportWidth="24" android:viewportHeight="24">
++    <!-- Avoid a private framework attribute ID from the stock Pixel framework. -->
++    <path android:fillColor="#FF444746"
++        android:pathData="M20.49,19l-5.73,-5.73C15.53,12.2 16,10.91 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.41,0 2.7,-0.47 3.77,-1.24L19,20.49 20.49,19zM5,9.5C5,7.01 7.01,5 9.5,5S14,7.01 14,9.5 11.99,14 9.5,14 5,11.99 5,9.5z" />
++</vector>
+diff --git a/rro_overlays/CherylLauncherSearchFix/res/values-night/recents_colors.xml b/rro_overlays/CherylLauncherSearchFix/res/values-night/recents_colors.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..c872aff8062a7c7121199fa64dd5048a8515466c
+--- /dev/null
++++ b/rro_overlays/CherylLauncherSearchFix/res/values-night/recents_colors.xml
+@@ -0,0 +1,3 @@
++<resources>
++    <color name="cheryl_recents_foreground">@android:color/system_accent1_100</color>
++</resources>
+diff --git a/rro_overlays/CherylLauncherSearchFix/res/values/recents_colors.xml b/rro_overlays/CherylLauncherSearchFix/res/values/recents_colors.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..6c2943e035f67e4e4107de598a59c8aa8207e857
+--- /dev/null
++++ b/rro_overlays/CherylLauncherSearchFix/res/values/recents_colors.xml
+@@ -0,0 +1,17 @@
++<resources>
++    <!-- Preserve the stock launcher base style. Quickstep mistakenly reads the
++         framework spell-check text appearance as an overlay foreground color. -->
++    <style name="BaseLauncherTheme" parent="@android:style/Theme.DeviceDefault.DayNight">
++        <item name="android:windowBackground">@android:color/transparent</item>
++        <item name="android:windowNoTitle">true</item>
++        <item name="android:windowShowWallpaper">true</item>
++        <item name="android:colorBackgroundCacheHint">@null</item>
++        <item name="android:windowActionBar">false</item>
++        <item name="android:colorEdgeEffect">#FF757575</item>
++        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
++        <item name="android:enforceStatusBarContrast">false</item>
++        <item name="android:enforceNavigationBarContrast">false</item>
++        <item name="*android:textAppearanceMisspelledSuggestion">@color/cheryl_recents_foreground</item>
++    </style>
++    <color name="cheryl_recents_foreground">@android:color/system_accent1_900</color>
++</resources>
+diff --git a/rootdir/etc/fstab.qcom b/rootdir/etc/fstab.qcom
+index f2805bfbb3b5c84af8146e96562702d55ca43c13..332eb97c4555cc76498e3d157cb1b49efaa4a269 100644
+--- a/rootdir/etc/fstab.qcom
++++ b/rootdir/etc/fstab.qcom
+@@ -10,5 +10,5 @@
+ /dev/block/bootdevice/by-name/bluetooth   /vendor/bt_firmware    vfat    ro,shortname=lower,uid=1002,gid=3002,dmask=227,fmask=337,context=u:object_r:bt_firmware_file:s0    wait,slotselect
+ /dev/block/bootdevice/by-name/misc        /misc                  emmc    defaults                                                                                           defaults
+ 
+-/devices/soc/c0a4900.sdhci/mmc_host*      auto                   auto    defaults                                                                                           wait,voldmanaged=sdcard1:auto
++/devices/soc/c0a4900.sdhci/mmc_host*      auto                   auto    defaults                                                                                           wait,voldmanaged=sdcard1:auto,encryptable=userdata
+ /devices/*/xhci-hcd.0.auto*               auto                   auto    defaults                                                                                           voldmanaged=usb:auto

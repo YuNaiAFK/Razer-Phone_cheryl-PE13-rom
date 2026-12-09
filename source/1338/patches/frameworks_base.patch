@@ -1,0 +1,278 @@
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBar.java b/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBar.java
+index d9f27e8b0d9117a5fb2f9908779e8f631bcf86b7..fd3aaac4ab3489a64f59e00274c4e74cdb21525e 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBar.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBar.java
+@@ -60,6 +60,7 @@ import android.app.StatusBarManager;
+ import android.content.Context;
+ import android.content.Intent;
+ import android.content.res.Configuration;
++import android.database.ContentObserver;
+ import android.graphics.Insets;
+ import android.graphics.PixelFormat;
+ import android.graphics.Point;
+@@ -71,7 +72,9 @@ import android.os.Bundle;
+ import android.os.Handler;
+ import android.os.IBinder;
+ import android.os.RemoteException;
++import android.os.UserHandle;
+ import android.provider.DeviceConfig;
++import android.provider.Settings;
+ import android.telecom.TelecomManager;
+ import android.text.TextUtils;
+ import android.util.Log;
+@@ -125,6 +128,7 @@ import com.android.systemui.navigationbar.buttons.DeadZone;
+ import com.android.systemui.navigationbar.buttons.KeyButtonView;
+ import com.android.systemui.navigationbar.buttons.RotationContextButton;
+ import com.android.systemui.navigationbar.gestural.EdgeBackGestureHandler;
++import com.android.systemui.navigationbar.gestural.NavigationHandle;
+ import com.android.systemui.navigationbar.gestural.QuickswitchOrientedNavHandle;
+ import com.android.systemui.plugins.statusbar.StatusBarStateController;
+ import com.android.systemui.recents.OverviewProxyService;
+@@ -210,6 +214,7 @@ public class NavigationBar extends ViewController<NavigationBarView> implements
+     private final NavigationBarTransitions mNavigationBarTransitions;
+     private final Optional<BackAnimation> mBackAnimation;
+     private final Handler mHandler;
++    private final ContentObserver mGestureHandleObserver;
+     private final UiEventLogger mUiEventLogger;
+     private final NavBarHelper mNavBarHelper;
+     private final NotificationShadeDepthController mNotificationShadeDepthController;
+@@ -588,6 +593,12 @@ public class NavigationBar extends ViewController<NavigationBarView> implements
+         mNavigationBarTransitions = navigationBarTransitions;
+         mBackAnimation = backAnimation;
+         mHandler = mainHandler;
++        mGestureHandleObserver = new ContentObserver(mainHandler) {
++            @Override
++            public void onChange(boolean selfChange) {
++                updateGestureHandleInsets();
++            }
++        };
+         mUiEventLogger = uiEventLogger;
+         mNavBarHelper = navBarHelper;
+         mNotificationShadeDepthController = notificationShadeDepthController;
+@@ -732,6 +743,9 @@ public class NavigationBar extends ViewController<NavigationBarView> implements
+ 
+     @Override
+     public void onViewAttached() {
++        mContext.getContentResolver().registerContentObserver(
++                Settings.Secure.getUriFor(NavigationHandle.HIDE_SETTING), false,
++                mGestureHandleObserver, UserHandle.USER_ALL);
+         final Display display = mView.getDisplay();
+         mView.setComponents(mRecentsOptional);
+         if (mCentralSurfacesOptionalLazy.get().isPresent()) {
+@@ -810,6 +824,7 @@ public class NavigationBar extends ViewController<NavigationBarView> implements
+ 
+     @Override
+     public void onViewDetached() {
++        mContext.getContentResolver().unregisterContentObserver(mGestureHandleObserver);
+         mView.setUpdateActiveTouchRegionsCallback(null);
+         getBarTransitions().destroy();
+         mOverviewProxyService.removeCallback(mOverviewProxyListener);
+@@ -1240,6 +1255,13 @@ public class NavigationBar extends ViewController<NavigationBarView> implements
+                 || (mDisabledFlags1 & StatusBarManager.DISABLE_SEARCH) != 0;
+     }
+ 
++    private void updateGestureHandleInsets() {
++        if (mView == null || !mView.isAttachedToWindow()) return;
++        final int rotation = mContext.getResources().getConfiguration().windowConfiguration
++                .getRotation();
++        mWindowManager.updateViewLayout(mFrame, getBarLayoutParams(rotation));
++    }
++
+     private void repositionNavigationBar(int rotation) {
+         if (mView == null || !mView.isAttachedToWindow()) return;
+ 
+@@ -1678,7 +1700,15 @@ public class NavigationBar extends ViewController<NavigationBarView> implements
+                         | WindowManager.LayoutParams.FLAG_SLIPPERY,
+                 PixelFormat.TRANSLUCENT);
+         lp.gravity = gravity;
+-        if (insetsHeight != -1) {
++        // Drop only the app-facing navigation-bar inset. Keep the window dimensions
++        // unchanged: the framework derives the mandatory gesture region from that frame.
++        if (shouldRemoveGestureHandleInset(mNavBarMode,
++                Settings.Secure.getInt(userContext.getContentResolver(),
++                        NavigationHandle.HIDE_SETTING, 0) != 0)) {
++            lp.providedInsets = new InsetsFrameProvider[] {
++                    new InsetsFrameProvider(ITYPE_NAVIGATION_BAR, Insets.NONE)
++            };
++        } else if (insetsHeight != -1) {
+             lp.providedInsets = new InsetsFrameProvider[] {
+                 new InsetsFrameProvider(ITYPE_NAVIGATION_BAR, Insets.of(0, 0, 0, insetsHeight))
+             };
+@@ -1699,6 +1729,11 @@ public class NavigationBar extends ViewController<NavigationBarView> implements
+         return lp;
+     }
+ 
++    @VisibleForTesting
++    static boolean shouldRemoveGestureHandleInset(int navBarMode, boolean hideGestureHandle) {
++        return hideGestureHandle && isGesturalMode(navBarMode);
++    }
++
+     private boolean canShowSecondaryHandle() {
+         return mNavBarMode == NAV_BAR_MODE_GESTURAL && mOrientationHandle != null;
+     }
+@@ -1709,6 +1744,7 @@ public class NavigationBar extends ViewController<NavigationBarView> implements
+                 public void onUserChanged(int newUser, @NonNull Context userContext) {
+                     // The accessibility settings may be different for the new user
+                     updateAccessibilityStateFlags();
++                    updateGestureHandleInsets();
+                 }
+             };
+ 
+@@ -1883,6 +1919,7 @@ public class NavigationBar extends ViewController<NavigationBarView> implements
+                 resetSecondaryHandle();
+             }
+             setNavBarMode(mode);
++            updateGestureHandleInsets();
+             mView.setShouldShowSwipeUpUi(mOverviewProxyService.shouldShowSwipeUpUI());
+         }
+     };
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/NavigationHandle.java b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/NavigationHandle.java
+index 913b65289e12e85509a889380f6180139fd6ed03..7ae44d77572ff7b11916bf42030c4d1479160f56 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/NavigationHandle.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/NavigationHandle.java
+@@ -19,10 +19,18 @@ package com.android.systemui.navigationbar.gestural;
+ import android.animation.ArgbEvaluator;
+ import android.annotation.ColorInt;
+ import android.content.Context;
++import android.content.BroadcastReceiver;
++import android.content.Intent;
++import android.content.IntentFilter;
+ import android.content.res.Resources;
++import android.database.ContentObserver;
+ import android.graphics.Canvas;
+ import android.graphics.Paint;
+ import android.graphics.drawable.Drawable;
++import android.os.Handler;
++import android.os.Looper;
++import android.os.UserHandle;
++import android.provider.Settings;
+ import android.util.AttributeSet;
+ import android.view.ContextThemeWrapper;
+ import android.view.View;
+@@ -39,6 +47,22 @@ public class NavigationHandle extends View implements ButtonInterface {
+     protected final float mRadius;
+     protected final float mBottom;
+     private boolean mRequiresInvalidate;
++    // Shared with Settings GestureNavigationHandlePreferenceController.
++    public static final String HIDE_SETTING = "hide_gesture_navigation_handle";
++    protected boolean mHideHandle;
++    private final ContentObserver mHideObserver = new ContentObserver(
++            new Handler(Looper.getMainLooper())) {
++        @Override
++        public void onChange(boolean selfChange) {
++            updateHandleVisibility();
++        }
++    };
++    private final BroadcastReceiver mUserSwitchReceiver = new BroadcastReceiver() {
++        @Override
++        public void onReceive(Context context, Intent intent) {
++            updateHandleVisibility();
++        }
++    };
+ 
+     public NavigationHandle(Context context) {
+         this(context, null);
+@@ -60,6 +84,32 @@ public class NavigationHandle extends View implements ButtonInterface {
+         setFocusable(false);
+     }
+ 
++    @Override
++    protected void onAttachedToWindow() {
++        super.onAttachedToWindow();
++        getContext().getContentResolver().registerContentObserver(
++                Settings.Secure.getUriFor(HIDE_SETTING), false, mHideObserver, UserHandle.USER_ALL);
++        getContext().registerReceiver(mUserSwitchReceiver,
++                new IntentFilter(Intent.ACTION_USER_SWITCHED));
++        updateHandleVisibility();
++    }
++
++    @Override
++    protected void onDetachedFromWindow() {
++        getContext().unregisterReceiver(mUserSwitchReceiver);
++        getContext().getContentResolver().unregisterContentObserver(mHideObserver);
++        super.onDetachedFromWindow();
++    }
++
++    private void updateHandleVisibility() {
++        final boolean hide = Settings.Secure.getIntForUser(getContext().getContentResolver(),
++                HIDE_SETTING, 0, UserHandle.USER_CURRENT) != 0;
++        if (mHideHandle != hide) {
++            mHideHandle = hide;
++            invalidate();
++        }
++    }
++
+     @Override
+     public void setAlpha(float alpha) {
+         super.setAlpha(alpha);
+@@ -73,6 +123,8 @@ public class NavigationHandle extends View implements ButtonInterface {
+     protected void onDraw(Canvas canvas) {
+         super.onDraw(canvas);
+ 
++        if (mHideHandle) return;
++
+         // Draw that bar
+         int navHeight = getHeight();
+         float height = mRadius * 2;
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/QuickswitchOrientedNavHandle.java b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/QuickswitchOrientedNavHandle.java
+index 88622aadd5431194a5f3b76feda1349d6f2eb516..fe9e73b5f47c9cbd164464230fada2c95c47e9dc 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/QuickswitchOrientedNavHandle.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/QuickswitchOrientedNavHandle.java
+@@ -40,6 +40,7 @@ public class QuickswitchOrientedNavHandle extends NavigationHandle {
+ 
+     @Override
+     protected void onDraw(Canvas canvas) {
++        if (mHideHandle) return;
+         canvas.drawRoundRect(computeHomeHandleBounds(), mRadius, mRadius, mPaint);
+     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/recents/OverviewProxyService.java b/packages/SystemUI/src/com/android/systemui/recents/OverviewProxyService.java
+index db0ff4bd5c8a23c8d2445ffe99d9af0291d58f37..a920c183045ab0b335197cf92dcb03dd6013cd30 100644
+--- a/packages/SystemUI/src/com/android/systemui/recents/OverviewProxyService.java
++++ b/packages/SystemUI/src/com/android/systemui/recents/OverviewProxyService.java
+@@ -440,6 +440,16 @@ public class OverviewProxyService implements CallbackController<OverviewProxyLis
+             // Add all the interfaces exposed by the shell
+             mShellInterface.createExternalInterfaces(params);
+ 
++            // The bundled Pixel Launcher reads the older Quickstep bundle key.
++            if ("com.google.android.apps.nexuslauncher".equals(
++                    mRecentsComponentName.getPackageName())) {
++                final IBinder legacyRecentTasks = params.getBinder(
++                        com.android.wm.shell.sysui.ShellSharedConstants.KEY_EXTRA_SHELL_RECENT_TASKS);
++                if (legacyRecentTasks != null) {
++                    params.putBinder("recent_tasks", legacyRecentTasks);
++                }
++            }
++
+             try {
+                 Log.d(TAG_OPS, "OverviewProxyService connected, initializing overview proxy");
+                 mOverviewProxy.onInitialize(params);
+diff --git a/services/core/java/com/android/server/power/PowerOffAlarmService.java b/services/core/java/com/android/server/power/PowerOffAlarmService.java
+index 8155f5f6e6d78a48306f52063e458c82f77fbad7..634f5a7230805121d7430472c466da084c2e99c2 100644
+--- a/services/core/java/com/android/server/power/PowerOffAlarmService.java
++++ b/services/core/java/com/android/server/power/PowerOffAlarmService.java
+@@ -78,10 +78,6 @@ public class PowerOffAlarmService extends SystemService {
+             return;
+         }
+         mIsAvailable = true;
+-        final IntentFilter intentFilter = new IntentFilter(Intent.ACTION_TIME_CHANGED);
+-        intentFilter.addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED);
+-        mContext.registerReceiver(mAlarmChangedReceiver, intentFilter);
+-        Slog.v(TAG, "Registered alarm receiver");
+     }
+ 
+     @Override
+@@ -94,6 +90,13 @@ public class PowerOffAlarmService extends SystemService {
+                     UserHandle.USER_SYSTEM), PREF_DIR_NAME), PREF_FILE_NAME);
+         mSharedPreferences = mContext.createDeviceProtectedStorageContext()
+                 .getSharedPreferences(prefsFile, Context.MODE_PRIVATE);
++
++        // Broadcasts may arrive during boot. Initialize preferences before subscribing,
++        // then reconcile the current alarm to cover changes made before registration.
++        final IntentFilter intentFilter = new IntentFilter(Intent.ACTION_TIME_CHANGED);
++        intentFilter.addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED);
++        mContext.registerReceiver(mAlarmChangedReceiver, intentFilter);
++        Slog.v(TAG, "Registered alarm receiver");
+         updateAlarms(mAlarmManager);
+     }
+ 

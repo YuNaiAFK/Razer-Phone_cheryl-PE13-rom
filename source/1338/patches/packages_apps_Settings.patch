@@ -1,0 +1,118 @@
+diff --git a/res/values-zh-rCN/gesture_handle_strings.xml b/res/values-zh-rCN/gesture_handle_strings.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..ff6600e1039084e4708981e30758a27b75e3431d
+--- /dev/null
++++ b/res/values-zh-rCN/gesture_handle_strings.xml
+@@ -0,0 +1,4 @@
++<resources>
++    <string name="hide_gesture_navigation_handle_title">隐藏手势条</string>
++    <string name="hide_gesture_navigation_handle_summary">让应用延伸到屏幕底边，同时保留导航手势。</string>
++</resources>
+diff --git a/res/values-zh-rHK/gesture_handle_strings.xml b/res/values-zh-rHK/gesture_handle_strings.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..0aad93b7a500f6a8b012bcb05ee06f341d255b86
+--- /dev/null
++++ b/res/values-zh-rHK/gesture_handle_strings.xml
+@@ -0,0 +1,4 @@
++<resources>
++    <string name="hide_gesture_navigation_handle_title">隱藏手勢列</string>
++    <string name="hide_gesture_navigation_handle_summary">讓應用程式延伸至螢幕底部，並保留導覽手勢。</string>
++</resources>
+diff --git a/res/values-zh-rTW/gesture_handle_strings.xml b/res/values-zh-rTW/gesture_handle_strings.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..401fb2e012c0b1c49bbb64358a3ccd8c523880ca
+--- /dev/null
++++ b/res/values-zh-rTW/gesture_handle_strings.xml
+@@ -0,0 +1,4 @@
++<resources>
++    <string name="hide_gesture_navigation_handle_title">隱藏手勢列</string>
++    <string name="hide_gesture_navigation_handle_summary">讓應用程式延伸至畫面底緣，並保留導覽手勢。</string>
++</resources>
+diff --git a/res/values/gesture_handle_strings.xml b/res/values/gesture_handle_strings.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..983f2999956804f50908c5990e84318282d3a930
+--- /dev/null
++++ b/res/values/gesture_handle_strings.xml
+@@ -0,0 +1,4 @@
++<resources>
++    <string name="hide_gesture_navigation_handle_title">Hide gesture bar</string>
++    <string name="hide_gesture_navigation_handle_summary">Let apps extend to the bottom edge while keeping navigation gestures available.</string>
++</resources>
+diff --git a/res/xml/gesture_navigation_settings.xml b/res/xml/gesture_navigation_settings.xml
+index 022583cdf58610ce52d534b38670cbad75d9a1ec..6466e17ca6df1de61cdf87a2a5bb35ddf5ae05ef 100644
+--- a/res/xml/gesture_navigation_settings.xml
++++ b/res/xml/gesture_navigation_settings.xml
+@@ -23,6 +23,13 @@
+     android:title="@string/gesture_settings_activity_title"
+     settings:keywords="@string/keywords_gesture_navigation_settings">
+ 
++    <SwitchPreference
++        android:key="hide_gesture_navigation_handle"
++        android:persistent="false"
++        android:title="@string/hide_gesture_navigation_handle_title"
++        android:summary="@string/hide_gesture_navigation_handle_summary"
++        settings:controller="com.android.settings.gestures.GestureNavigationHandlePreferenceController" />
++
+     <PreferenceCategory
+         android:key="assistant_gesture_category"
+         android:persistent="false"
+diff --git a/src/com/android/settings/gestures/GestureNavigationHandlePreferenceController.java b/src/com/android/settings/gestures/GestureNavigationHandlePreferenceController.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..cd66b2eac227af51f2c459bdb6e33da3e92d8e08
+--- /dev/null
++++ b/src/com/android/settings/gestures/GestureNavigationHandlePreferenceController.java
+@@ -0,0 +1,54 @@
++/*
++ * Copyright (C) 2021 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings.gestures;
++
++import android.content.Context;
++import android.provider.Settings;
++
++import com.android.settings.R;
++import com.android.settings.core.TogglePreferenceController;
++
++/** Controls whether SystemUI draws the gesture navigation handle. */
++public class GestureNavigationHandlePreferenceController extends TogglePreferenceController {
++    // Shared with SystemUI NavigationHandle.
++    private static final String SETTING = "hide_gesture_navigation_handle";
++
++    public GestureNavigationHandlePreferenceController(Context context, String key) {
++        super(context, key);
++    }
++
++    @Override
++    public boolean isChecked() {
++        return Settings.Secure.getInt(mContext.getContentResolver(), SETTING, 0) != 0;
++    }
++
++    @Override
++    public boolean setChecked(boolean checked) {
++        return Settings.Secure.putInt(mContext.getContentResolver(), SETTING, checked ? 1 : 0);
++    }
++
++    @Override
++    public int getAvailabilityStatus() {
++        return SystemNavigationPreferenceController.isGestureAvailable(mContext)
++                ? AVAILABLE : UNSUPPORTED_ON_DEVICE;
++    }
++
++    @Override
++    public int getSliceHighlightMenuRes() {
++        return R.string.menu_key_system;
++    }
++}
