@@ -6,6 +6,7 @@
 
 ## 下載
 
+- **[1338 SD 卡內部儲存正式版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261209-1338-sd-adopt-ext4-clean)**：設定可將 microSD 格式化為加密 ext4；已實測重開機後自動掛載並正確讀回加密檔案。
 - **[1624 充電降速正式版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-1624-charge90-test-clean)**：90% 起降低電池充電電流，90% 前維持原廠分段；純淨版、不內建 Root。另提供 [1624 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261208-1624-charge90-test-clean/PixelExperience_cheryl-13.0-20261208-1624-clean-boot.img) 供自行用 Magisk 修補。
 - [0231 指紋恢復測試版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-0231-fpc-resume-test)：用於驗證長時間待機後的指紋喚醒，問題仍可能重現。
 
@@ -18,6 +19,12 @@
 ROM 為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302。下載後可用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath '你的 ROM.zip'`，與 GitHub 發行附件的 SHA-256 比對。
 
 ## 版本變更
+
+### 1338 正式版新增
+
+- 在設定選擇「格式化為內部儲存空間」時，microSD 直接建立加密 ext4 私有卷，而不是 F2FS；便攜式儲存流程不變。
+- 修正 SD 卡私有 ext4 卷的軟體加密讀取；內建儲存的 ICE 硬體加密不變。保留 1624 的充電曲線與既有修正。
+- 格式化會清空 SD 卡，且卡片會綁定這台手機。只想存放可在其他裝置讀取的檔案，請選便攜式儲存。
 
 ### 1624 正式版新增
 
@@ -43,7 +50,9 @@ ROM 為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302
 
 ## 實機驗證
 
-以下為各建置已有的實測紀錄，不代表 1624 已逐項重測：
+- **1338 SD 卡**：同一張卡從設定格式化為加密 ext4，不遷移資料。拔除電腦傳輸線並重新開機後，密鑰仍在，私有卷自動掛載，DE 與 CE 測試檔案逐位元組一致。
+
+以下是較早建置的實測紀錄：
 
 - **0056**：Windows USB 檔案傳輸重連 3 次，每次只顯示一個 SD 卡和一個內部共用儲存空間。
 - **1614**：最近使用的應用程式可顯示縮圖並切回應用程式；主畫面搜尋框及結果列表可開啟。
@@ -91,7 +100,7 @@ GitHub 只提供原始乾淨映像，不提供已修補的 boot。請勿使用�
 
 ## 原始碼
 
-[1624 原始碼、固定上游版本與建置說明](source/1624/README.md)。
+[1338 原始碼、固定上游版本與建置說明](source/1338/README.md) · [1624 原始碼](source/1624/README.md)
 
 ## 上游專案
 
