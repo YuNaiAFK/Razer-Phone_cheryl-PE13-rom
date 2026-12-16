@@ -8,7 +8,7 @@
 
 - **[1338 SD 卡內部儲存正式版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261209-1338-sd-adopt-ext4-clean)**：設定可將 microSD 格式化為加密 ext4；已實測重開機後自動掛載並正確讀回加密檔案。另提供 [1338 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261209-1338-sd-adopt-ext4-clean/PixelExperience_cheryl-13.0-20261209-1338-clean-boot.img) 供自行用 Magisk 修補。
 - **[1624 充電降速正式版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-1624-charge90-test-clean)**：90% 起降低電池充電電流，90% 前維持原廠分段；純淨版、不內建 Root。另提供 [1624 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261208-1624-charge90-test-clean/PixelExperience_cheryl-13.0-20261208-1624-clean-boot.img) 供自行用 Magisk 修補。
-- [0231 指紋恢復測試版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-0231-fpc-resume-test)：用於驗證長時間待機後的指紋喚醒，問題仍可能重現。
+- [0231 指紋恢復測試版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-0231-fpc-resume-test)：此測試版曾重現長時間待機後指紋失效的問題。
 
 - **[0056 純淨正式版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261208-0056-mtp-fix-clean)**：修正 USB 檔案傳輸重複顯示儲存空間。另提供 [0056 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261208-0056-mtp-fix-clean/PixelExperience_cheryl-13.0-20261208-0056-clean-boot.img) 供自行用 Magisk 修補。
 - **[1756 純淨版](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261207-1756-gesture-edge-clean)**：隱藏手勢列時一併取消底部預留空間。另提供 [1756 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261207-1756-gesture-edge-clean/PixelExperience_cheryl-13.0-20261207-1756-clean-boot.img) 供自行修補。
@@ -41,7 +41,7 @@ ROM 為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302
 ### 1624 延續的修正
 
 - **PPS 充電**：修正協商電流超出充電晶片可設定範圍時，切換 PPS 後可能掉到接近 0 W 的問題。保留 `PPSDIAG` 診斷記錄，不強制升壓。
-- **指紋喚醒**：調整待機恢復時的指紋中斷處理；長時間待機後仍可能失效。
+- **指紋喚醒**：調整待機恢復時的指紋中斷處理。
 - **關機鬧鐘**：先完成設定初始化，再註冊廣播並同步目前的鬧鐘，修正初始化順序。
 - **USB 檔案傳輸（MTP）**：修正 Windows 重複列出 SD 卡和內部共用儲存空間。
 - **手勢列**：隱藏時一併取消底部預留空間，保留手勢感應區。
@@ -50,6 +50,7 @@ ROM 為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302
 
 ## 實機驗證
 
+- **指紋喚醒**：機主確認長時間待機後指紋失效的問題已修復。
 - **1338 SD 卡**：同一張卡從設定格式化為加密 ext4，不遷移資料。拔除電腦傳輸線並重新開機後，密鑰仍在，私有卷自動掛載，DE 與 CE 測試檔案逐位元組一致。
 
 以下是較早建置的實測紀錄：
@@ -61,7 +62,6 @@ ROM 為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302
 
 ## 已知問題與限制
 
-- **長時間待機後指紋可能失效**：0231 的喚醒修正在長時間待機後仍曾重現問題，尚未確認已完全解決。
 - **PPS 不一定升到高壓**：1035 的測試中，手機曾從固定 5 V 切到 PPS、成功請求至約 5.28 V，之後主動下調。修正接近 0 W 的異常不代表一定會達到更高充電功率。
 - **Download／Fastboot 可能無法進入**：曾在實機遇到。若無法確認可進入，先不要刷入 Magisk 修補過的 boot。
 - **不支援人臉解鎖或 KernelSU Next**：純淨版不內建 Root；需要 Root 請使用同版乾淨 boot 自行用 Magisk 修補。
@@ -69,7 +69,7 @@ ROM 為 Android 13（API 33）的完整 A/B OTA ZIP，核心基於 Linux 4.4.302
 ### 1624 待實機驗證
 
 - 90% 切換前後的實際電流、充滿後是否停止充電，以及關機充電是否採用同一分段曲線。
-- 關機鬧鐘修正後，長時間使用是否仍會遇到服務崩潰或非預期重啟。先前崩潰與指紋失效是否有關，尚未確認。
+- 關機鬧鐘修正後，長時間使用是否仍會遇到服務崩潰或非預期重啟。
 
 ## 隱藏手勢列
 
