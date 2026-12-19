@@ -1,0 +1,17 @@
+# Bluetooth
+type proc_bt_mac, proc_type, fs_type;
+
+# Fingerprint
+type fingerprint_sysfs, sysfs_type, fs_type;
+
+# Radio
+type proc_bandinfo, proc_type, fs_type;
+
+# Remote storage
+type debugfs_rmts, debugfs_type, fs_type;
+
+# Sensors
+type proc_baseband, proc_type, fs_type;
+
+# TFTP server
+type data_rfs_shared_hlos_file, file_type, core_data_file_type, data_file_type;

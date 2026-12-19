@@ -1,0 +1,25 @@
+# Camera
+camera.alc.mask                   u:object_r:camera_prop:s0
+cameradaemon.SaveMemAtBoot        u:object_r:camera_prop:s0
+cpp.set.clock                     u:object_r:camera_prop:s0
+disable.cpp.power.collapse        u:object_r:camera_prop:s0
+persist.camera.                   u:object_r:camera_prop:s0
+persist.dualcam.                  u:object_r:camera_prop:s0
+ro.camera.                        u:object_r:camera_prop:s0
+ubwc.no.compression               u:object_r:camera_prop:s0
+vidc.enc.dcvs.extra-buff-count    u:object_r:camera_prop:s0
+video.disable.ubwc                u:object_r:camera_prop:s0
+
+# cnss-daemon
+persist.vendor.wigig.npt.enable   u:object_r:cnss_prop:s0
+
+# vendor_default_prop
+# default_prop isn't accessible from vendor components.
+# So vendor_default_prop should be marked.
+cda.skuid.brand                   u:object_r:vendor_default_prop:s0
+fpc_kpi                           u:object_r:vendor_default_prop:s0
+gpu.stats.debug.level             u:object_r:vendor_default_prop:s0
+persist.pressure.diff             u:object_r:vendor_default_prop:s0
+ro.build.software.version         u:object_r:vendor_default_prop:s0
+ro.product.nickname               u:object_r:vendor_default_prop:s0
+sdm.                              u:object_r:vendor_default_prop:s0

@@ -1,0 +1,17 @@
+<resources>
+    <!-- Preserve the stock launcher base style. Quickstep mistakenly reads the
+         framework spell-check text appearance as an overlay foreground color. -->
+    <style name="BaseLauncherTheme" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:colorEdgeEffect">#FF757575</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="*android:textAppearanceMisspelledSuggestion">@color/cheryl_recents_foreground</item>
+    </style>
+    <color name="cheryl_recents_foreground">@android:color/system_accent1_900</color>
+</resources>

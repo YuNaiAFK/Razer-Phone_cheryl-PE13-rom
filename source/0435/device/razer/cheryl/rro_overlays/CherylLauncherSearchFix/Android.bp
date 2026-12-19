@@ -1,0 +1,4 @@
+runtime_resource_overlay {
+    name: "CherylLauncherSearchFix",
+    product_specific: true,
+}

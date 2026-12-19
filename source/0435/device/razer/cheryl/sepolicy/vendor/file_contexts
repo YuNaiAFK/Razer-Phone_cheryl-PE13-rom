@@ -1,0 +1,20 @@
+# A/B partitions
+/dev/block/platform/soc/1da4000\.ufshc/by-name/nvdef_[ab]     u:object_r:custom_ab_block_device:s0
+
+# Amplifier
+/(vendor|system/vendor)/bin/tfa-calib                         u:object_r:tfa-calib_exec:s0
+
+# DRM
+/(vendor|system/vendor)/bin/hw/android\.hardware\.drm@1\.1-service\.widevine u:object_r:hal_drm_widevine_exec:s0
+
+# Fingerprint
+/sys/devices/soc/soc:fpc1020(/.*)?                            u:object_r:fingerprint_sysfs:s0
+
+# Light HAL
+/(vendor|system/vendor)/bin/hw/android\.hardware\.light@2\.0-service\.cheryl u:object_r:hal_light_default_exec:s0
+
+# RFS
+/data/misc/fih_atl(/.*)?                                      u:object_r:data_rfs_shared_hlos_file:s0
+/data/misc/fih_mcfg(/.*)?                                     u:object_r:data_rfs_shared_hlos_file:s0
+/vendor/bin/hw/vendor\.dolby\.hardware\.dms@1\.0-service u:object_r:hal_cheryl_dms_default_exec:s0
+/data/vendor/dolby(/.*)? u:object_r:cheryl_dolby_data_file:s0
