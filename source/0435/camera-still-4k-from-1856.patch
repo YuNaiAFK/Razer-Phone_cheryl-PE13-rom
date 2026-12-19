@@ -1,0 +1,689 @@
+diff --git a/after/com/android/camera/ClipStop.smali b/after/com/android/camera/ClipStop.smali
+new file mode 100644
+index 0000000..8e8dd37
+--- /dev/null
++++ b/after/com/android/camera/ClipStop.smali
+@@ -0,0 +1,368 @@
++.class public final Lcom/android/camera/ClipStop;
++.super Ljava/lang/Object;
++.source "ClipStop.java"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# static fields
++.field private static volatile active:Lcom/android/camera/ClipStop;
++
++
++# instance fields
++.field private final done:Ljava/util/concurrent/CountDownLatch;
++
++.field private failure:Ljava/lang/RuntimeException;
++
++.field private final owner:Lcom/android/camera/VideoModule;
++
++.field private final recorder:Landroid/media/MediaRecorder;
++
++.field private final ui:Landroid/os/Handler;
++
++
++# direct methods
++.method private constructor <init>(Lcom/android/camera/VideoModule;Landroid/media/MediaRecorder;)V
++    .registers 5
++
++    .line 14
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    .line 11
++    new-instance v0, Ljava/util/concurrent/CountDownLatch;
++
++    const/4 v1, 0x1
++
++    invoke-direct {v0, v1}, Ljava/util/concurrent/CountDownLatch;-><init>(I)V
++
++    iput-object v0, p0, Lcom/android/camera/ClipStop;->done:Ljava/util/concurrent/CountDownLatch;
++
++    .line 12
++    new-instance v0, Landroid/os/Handler;
++
++    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
++
++    move-result-object v1
++
++    invoke-direct {v0, v1}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
++
++    iput-object v0, p0, Lcom/android/camera/ClipStop;->ui:Landroid/os/Handler;
++
++    .line 14
++    iput-object p1, p0, Lcom/android/camera/ClipStop;->owner:Lcom/android/camera/VideoModule;
++
++    iput-object p2, p0, Lcom/android/camera/ClipStop;->recorder:Landroid/media/MediaRecorder;
++
++    return-void
++.end method
++
++.method public static busy(Lcom/android/camera/VideoModule;)Z
++    .registers 2
++
++    .line 15
++    sget-object v0, Lcom/android/camera/ClipStop;->active:Lcom/android/camera/ClipStop;
++
++    if-eqz v0, :cond_a
++
++    iget-object v0, v0, Lcom/android/camera/ClipStop;->owner:Lcom/android/camera/VideoModule;
++
++    if-ne v0, p0, :cond_a
++
++    const/4 p0, 0x1
++
++    goto :goto_b
++
++    :cond_a
++    const/4 p0, 0x0
++
++    :goto_b
++    return p0
++.end method
++
++.method public static finish(Landroid/media/MediaRecorder;)V
++    .registers 3
++
++    .line 35
++    sget-object v0, Lcom/android/camera/ClipStop;->active:Lcom/android/camera/ClipStop;
++
++    .line 36
++    if-eqz v0, :cond_24
++
++    iget-object v1, v0, Lcom/android/camera/ClipStop;->recorder:Landroid/media/MediaRecorder;
++
++    if-eq v1, p0, :cond_9
++
++    goto :goto_24
++
++    .line 37
++    :cond_9
++    const/4 p0, 0x0
++
++    .line 38
++    :goto_a
++    :try_start_a
++    iget-object v1, v0, Lcom/android/camera/ClipStop;->done:Ljava/util/concurrent/CountDownLatch;
++
++    invoke-virtual {v1}, Ljava/util/concurrent/CountDownLatch;->await()V
++    :try_end_f
++    .catch Ljava/lang/InterruptedException; {:try_start_a .. :try_end_f} :catch_21
++
++    .line 39
++    const/4 v1, 0x0
++
++    sput-object v1, Lcom/android/camera/ClipStop;->active:Lcom/android/camera/ClipStop;
++
++    .line 40
++    if-eqz p0, :cond_1b
++
++    invoke-static {}, Ljava/lang/Thread;->currentThread()Ljava/lang/Thread;
++
++    move-result-object p0
++
++    invoke-virtual {p0}, Ljava/lang/Thread;->interrupt()V
++
++    .line 41
++    :cond_1b
++    iget-object p0, v0, Lcom/android/camera/ClipStop;->failure:Ljava/lang/RuntimeException;
++
++    if-nez p0, :cond_20
++
++    .line 42
++    return-void
++
++    .line 41
++    :cond_20
++    throw p0
++
++    .line 38
++    :catch_21
++    move-exception p0
++
++    const/4 p0, 0x1
++
++    goto :goto_a
++
++    .line 36
++    :cond_24
++    :goto_24
++    invoke-virtual {p0}, Landroid/media/MediaRecorder;->stop()V
++
++    return-void
++.end method
++
++.method public static start(Lcom/android/camera/VideoModule;Landroid/media/MediaRecorder;)V
++    .registers 3
++
++    .line 17
++    sget-object v0, Lcom/android/camera/ClipStop;->active:Lcom/android/camera/ClipStop;
++
++    if-eqz v0, :cond_e
++
++    invoke-static {p0}, Lcom/android/camera/ClipStop;->busy(Lcom/android/camera/VideoModule;)Z
++
++    move-result p1
++
++    if-nez p1, :cond_d
++
++    invoke-virtual {p0}, Lcom/android/camera/VideoModule;->finishShutter()V
++
++    :cond_d
++    return-void
++
++    .line 18
++    :cond_e
++    const/4 v0, 0x0
++
++    invoke-virtual {p1, v0}, Landroid/media/MediaRecorder;->setOnInfoListener(Landroid/media/MediaRecorder$OnInfoListener;)V
++
++    invoke-virtual {p1, v0}, Landroid/media/MediaRecorder;->setOnErrorListener(Landroid/media/MediaRecorder$OnErrorListener;)V
++
++    .line 19
++    new-instance v0, Lcom/android/camera/ClipStop;
++
++    invoke-direct {v0, p0, p1}, Lcom/android/camera/ClipStop;-><init>(Lcom/android/camera/VideoModule;Landroid/media/MediaRecorder;)V
++
++    sput-object v0, Lcom/android/camera/ClipStop;->active:Lcom/android/camera/ClipStop;
++
++    .line 20
++    new-instance p0, Ljava/lang/Thread;
++
++    const-string p1, "CherylClipStop"
++
++    invoke-direct {p0, v0, p1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
++
++    invoke-virtual {p0}, Ljava/lang/Thread;->start()V
++
++    .line 21
++    return-void
++.end method
++
++
++# virtual methods
++.method public run()V
++    .registers 8
++
++    .line 23
++    const-string v0, "worker stop ms="
++
++    const-string v1, "CherylClipStop"
++
++    invoke-static {}, Landroid/os/Looper;->myLooper()Landroid/os/Looper;
++
++    move-result-object v2
++
++    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
++
++    move-result-object v3
++
++    if-ne v2, v3, :cond_27
++
++    .line 24
++    sget-object v0, Lcom/android/camera/ClipStop;->active:Lcom/android/camera/ClipStop;
++
++    if-ne v0, p0, :cond_26
++
++    .line 25
++    iget-object v0, p0, Lcom/android/camera/ClipStop;->owner:Lcom/android/camera/VideoModule;
++
++    invoke-virtual {v0}, Lcom/android/camera/VideoModule;->isRecording()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_1f
++
++    iget-object v0, p0, Lcom/android/camera/ClipStop;->owner:Lcom/android/camera/VideoModule;
++
++    invoke-virtual {v0}, Lcom/android/camera/VideoModule;->finishShutter()V
++
++    .line 26
++    :cond_1f
++    sget-object v0, Lcom/android/camera/ClipStop;->active:Lcom/android/camera/ClipStop;
++
++    if-ne v0, p0, :cond_26
++
++    const/4 v0, 0x0
++
++    sput-object v0, Lcom/android/camera/ClipStop;->active:Lcom/android/camera/ClipStop;
++
++    .line 28
++    :cond_26
++    return-void
++
++    .line 30
++    :cond_27
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v2
++
++    .line 31
++    :try_start_2b
++    iget-object v4, p0, Lcom/android/camera/ClipStop;->recorder:Landroid/media/MediaRecorder;
++
++    invoke-virtual {v4}, Landroid/media/MediaRecorder;->stop()V
++    :try_end_30
++    .catch Ljava/lang/RuntimeException; {:try_start_2b .. :try_end_30} :catch_56
++    .catchall {:try_start_2b .. :try_end_30} :catchall_54
++
++    .line 32
++    iget-object v4, p0, Lcom/android/camera/ClipStop;->done:Ljava/util/concurrent/CountDownLatch;
++
++    invoke-virtual {v4}, Ljava/util/concurrent/CountDownLatch;->countDown()V
++
++    new-instance v4, Ljava/lang/StringBuilder;
++
++    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
++
++    :goto_3a
++    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v4
++
++    sub-long/2addr v4, v2
++
++    invoke-virtual {v0, v4, v5}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    iget-object v0, p0, Lcom/android/camera/ClipStop;->ui:Landroid/os/Handler;
++
++    invoke-virtual {v0, p0}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
++
++    goto :goto_64
++
++    :catchall_54
++    move-exception v4
++
++    goto :goto_65
++
++    .line 31
++    :catch_56
++    move-exception v4
++
++    :try_start_57
++    iput-object v4, p0, Lcom/android/camera/ClipStop;->failure:Ljava/lang/RuntimeException;
++    :try_end_59
++    .catchall {:try_start_57 .. :try_end_59} :catchall_54
++
++    .line 32
++    iget-object v4, p0, Lcom/android/camera/ClipStop;->done:Ljava/util/concurrent/CountDownLatch;
++
++    invoke-virtual {v4}, Ljava/util/concurrent/CountDownLatch;->countDown()V
++
++    new-instance v4, Ljava/lang/StringBuilder;
++
++    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
++
++    goto :goto_3a
++
++    .line 33
++    :goto_64
++    return-void
++
++    .line 32
++    :goto_65
++    iget-object v5, p0, Lcom/android/camera/ClipStop;->done:Ljava/util/concurrent/CountDownLatch;
++
++    invoke-virtual {v5}, Ljava/util/concurrent/CountDownLatch;->countDown()V
++
++    new-instance v5, Ljava/lang/StringBuilder;
++
++    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
++
++    invoke-virtual {v5, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v5
++
++    sub-long/2addr v5, v2
++
++    invoke-virtual {v0, v5, v6}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    iget-object v0, p0, Lcom/android/camera/ClipStop;->ui:Landroid/os/Handler;
++
++    invoke-virtual {v0, p0}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
++
++    throw v4
++.end method
+diff --git a/before/com/android/camera/VideoModule.smali b/after/com/android/camera/VideoModule.smali
+index 0bdaba7..f535b6d 100644
+--- a/before/com/android/camera/VideoModule.smali
++++ b/after/com/android/camera/VideoModule.smali
+@@ -1002,3 +1002,3 @@
+ 
+-    invoke-virtual {v0}, Landroid/media/MediaRecorder;->stop()V
++    invoke-static {v0}, Lcom/android/camera/ClipStop;->finish(Landroid/media/MediaRecorder;)V
+     :try_end_47
+@@ -1290,6 +1290,15 @@
+ 
++    invoke-static {p0}, Lcom/android/camera/ClipStop;->busy(Lcom/android/camera/VideoModule;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_7
++
++    return-void
++
+     .line 2108
++    :cond_7
+     iget-boolean v0, p0, Lcom/android/camera/VideoModule;->w:Z
+ 
+-    if-nez v0, :cond_5
++    if-nez v0, :cond_c
+ 
+@@ -1298,3 +1307,3 @@
+     .line 2111
+-    :cond_5
++    :cond_c
+     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
+@@ -1313,3 +1322,3 @@
+ 
+-    if-eqz v2, :cond_1e
++    if-eqz v2, :cond_25
+ 
+@@ -1325,3 +1334,3 @@
+ 
+-    if-ltz v2, :cond_1e
++    if-ltz v2, :cond_25
+ 
+@@ -1329,9 +1338,9 @@
+ 
+-    goto :goto_1f
++    goto :goto_26
+ 
+-    :cond_1e
++    :cond_25
+     move v2, v3
+ 
+-    :goto_1f
+-    if-eqz v2, :cond_2f
++    :goto_26
++    if-eqz v2, :cond_36
+ 
+@@ -1354,5 +1363,5 @@
+ 
+-    goto :goto_30
++    goto :goto_37
+ 
+-    :cond_2f
++    :cond_36
+     move-wide v4, v0
+@@ -1360,3 +1369,3 @@
+     .line 2127
+-    :goto_30
++    :goto_37
+     invoke-static {v4, v5, v3}, Lcom/android/camera/VideoModule;->a(JZ)Ljava/lang/String;
+@@ -1375,3 +1384,3 @@
+ 
+-    if-eq v3, v2, :cond_53
++    if-eq v3, v2, :cond_5a
+ 
+@@ -1399,3 +1408,3 @@
+     .line 2142
+-    :cond_53
++    :cond_5a
+     rem-long/2addr v0, v4
+@@ -6083,2 +6092,87 @@
+ 
++.method public finishShutter()V
++    .registers 4
++
++    .line 970
++    iget-boolean v0, p0, Lcom/android/camera/VideoModule;->v:Z
++
++    if-eqz v0, :cond_5
++
++    return-void
++
++    .line 973
++    :cond_5
++    iget-boolean v0, p0, Lcom/android/camera/VideoModule;->w:Z
++
++    if-eqz v0, :cond_14
++
++    const-string v1, "StopRecordVideo"
++
++    const-string v2, "start"
++
++    .line 976
++    invoke-static {v1, v2}, Lcom/android/camera/util/PerformanceTestUtil;->log(Ljava/lang/String;Ljava/lang/String;)V
++
++    .line 980
++    invoke-direct {p0}, Lcom/android/camera/VideoModule;->i()V
++
++    goto :goto_1e
++
++    :cond_14
++    const-string v1, "StartRecordVideo"
++
++    const-string v2, "start"
++
++    .line 982
++    invoke-static {v1, v2}, Lcom/android/camera/util/PerformanceTestUtil;->log(Ljava/lang/String;Ljava/lang/String;)V
++
++    .line 986
++    invoke-direct {p0}, Lcom/android/camera/VideoModule;->F()V
++
++    .line 988
++    :goto_1e
++    iget-object v1, p0, Lcom/android/camera/VideoModule;->N:Lcom/android/camera/app/AppController;
++
++    const/4 v2, 0x0
++
++    invoke-interface {v1, v2}, Lcom/android/camera/app/AppController;->setShutterEnabled(Z)V
++
++    .line 989
++    iget-object v1, p0, Lcom/android/camera/VideoModule;->k:Lcom/android/camera/ex/CameraSettings;
++
++    if-eqz v1, :cond_33
++
++    .line 990
++    iget-object v1, p0, Lcom/android/camera/VideoModule;->ag:Lcom/android/camera/FocusOverlayManager;
++
++    iget-object v2, p0, Lcom/android/camera/VideoModule;->k:Lcom/android/camera/ex/CameraSettings;
++
++    invoke-virtual {v2}, Lcom/android/camera/ex/CameraSettings;->getCurrentFocusMode()Lcom/android/camera/ex/CameraCapabilities$FocusMode;
++
++    move-result-object v2
++
++    invoke-virtual {v1, v2}, Lcom/android/camera/FocusOverlayManager;->onShutterUp(Lcom/android/camera/ex/CameraCapabilities$FocusMode;)V
++
++    .line 996
++    :cond_33
++    iget-boolean v1, p0, Lcom/android/camera/VideoModule;->q:Z
++
++    if-eqz v1, :cond_39
++
++    if-nez v0, :cond_41
++
++    .line 997
++    :cond_39
++    iget-object p0, p0, Lcom/android/camera/VideoModule;->W:Landroid/os/Handler;
++
++    const/4 v0, 0x6
++
++    const-wide/16 v1, 0x1f4
++
++    invoke-virtual {p0, v0, v1, v2}, Landroid/os/Handler;->sendEmptyMessageDelayed(IJ)Z
++
++    :cond_41
++    return-void
++.end method
++
+ .method public getBottomBarSpec()Lcom/android/camera/app/CameraAppUI$BottomBarUISpec;
+@@ -7346,40 +7440,24 @@
+ 
+-    .line 970
+-    iget-boolean v0, p0, Lcom/android/camera/VideoModule;->v:Z
++    invoke-static {p0}, Lcom/android/camera/ClipStop;->busy(Lcom/android/camera/VideoModule;)Z
+ 
+-    if-eqz v0, :cond_5
++    move-result v0
+ 
+-    return-void
++    if-nez v0, :cond_2d
+ 
+-    .line 973
+-    :cond_5
+     iget-boolean v0, p0, Lcom/android/camera/VideoModule;->w:Z
+ 
+-    if-eqz v0, :cond_14
++    if-eqz v0, :cond_2e
+ 
+-    const-string v1, "StopRecordVideo"
+-
+-    const-string v2, "start"
+-
+-    .line 976
+-    invoke-static {v1, v2}, Lcom/android/camera/util/PerformanceTestUtil;->log(Ljava/lang/String;Ljava/lang/String;)V
++    iget-boolean v0, p0, Lcom/android/camera/VideoModule;->v:Z
+ 
+-    .line 980
+-    invoke-direct {p0}, Lcom/android/camera/VideoModule;->i()V
++    if-nez v0, :cond_2e
+ 
+-    goto :goto_1e
+-
+-    :cond_14
+-    const-string v1, "StartRecordVideo"
++    iget-boolean v0, p0, Lcom/android/camera/VideoModule;->o:Z
+ 
+-    const-string v2, "start"
++    if-nez v0, :cond_2e
+ 
+-    .line 982
+-    invoke-static {v1, v2}, Lcom/android/camera/util/PerformanceTestUtil;->log(Ljava/lang/String;Ljava/lang/String;)V
++    iget-object v0, p0, Lcom/android/camera/VideoModule;->s:Landroid/media/MediaRecorder;
+ 
+-    .line 986
+-    invoke-direct {p0}, Lcom/android/camera/VideoModule;->F()V
++    if-eqz v0, :cond_2e
+ 
+-    .line 988
+-    :goto_1e
+     iget-object v1, p0, Lcom/android/camera/VideoModule;->N:Lcom/android/camera/app/AppController;
+@@ -7390,13 +7468,7 @@
+ 
+-    .line 989
+-    iget-object v1, p0, Lcom/android/camera/VideoModule;->k:Lcom/android/camera/ex/CameraSettings;
+-
+-    if-eqz v1, :cond_33
++    iget-object v1, p0, Lcom/android/camera/VideoModule;->e:Lcom/android/camera/CameraActivity;
+ 
+-    .line 990
+-    iget-object v1, p0, Lcom/android/camera/VideoModule;->ag:Lcom/android/camera/FocusOverlayManager;
++    const v2, 0x7f100349
+ 
+-    iget-object v2, p0, Lcom/android/camera/VideoModule;->k:Lcom/android/camera/ex/CameraSettings;
+-
+-    invoke-virtual {v2}, Lcom/android/camera/ex/CameraSettings;->getCurrentFocusMode()Lcom/android/camera/ex/CameraCapabilities$FocusMode;
++    invoke-virtual {v1, v2}, Landroid/app/Activity;->getString(I)Ljava/lang/String;
+ 
+@@ -7404,23 +7476,14 @@
+ 
+-    invoke-virtual {v1, v2}, Lcom/android/camera/FocusOverlayManager;->onShutterUp(Lcom/android/camera/ex/CameraCapabilities$FocusMode;)V
+-
+-    .line 996
+-    :cond_33
+-    iget-boolean v1, p0, Lcom/android/camera/VideoModule;->q:Z
+-
+-    if-eqz v1, :cond_39
+-
+-    if-nez v0, :cond_41
++    iget-object v1, p0, Lcom/android/camera/VideoModule;->X:Lcom/android/camera/VideoUI;
+ 
+-    .line 997
+-    :cond_39
+-    iget-object p0, p0, Lcom/android/camera/VideoModule;->W:Landroid/os/Handler;
++    invoke-virtual {v1, v2}, Lcom/android/camera/VideoUI;->setRecordingTime(Ljava/lang/String;)V
+ 
+-    const/4 v0, 0x6
++    invoke-static {p0, v0}, Lcom/android/camera/ClipStop;->start(Lcom/android/camera/VideoModule;Landroid/media/MediaRecorder;)V
+ 
+-    const-wide/16 v1, 0x1f4
++    :cond_2d
++    return-void
+ 
+-    invoke-virtual {p0, v0, v1, v2}, Landroid/os/Handler;->sendEmptyMessageDelayed(IJ)Z
++    :cond_2e
++    invoke-virtual {p0}, Lcom/android/camera/VideoModule;->finishShutter()V
+ 
+-    :cond_41
+     return-void
+diff --git a/before/com/android/camera/one/v2/photo/a.smali b/after/com/android/camera/one/v2/photo/a.smali
+index 6888464..7534ed7 100644
+--- a/before/com/android/camera/one/v2/photo/a.smali
++++ b/after/com/android/camera/one/v2/photo/a.smali
+@@ -253,3 +253,21 @@
+     .line 160
+-    invoke-virtual {v0}, Lcom/android/camera/one/v2/autofocus/AFTriggerResult;->get()Z
++    const-wide/16 v1, 0x4b0
++
++    sget-object v3, Ljava/util/concurrent/TimeUnit;->MILLISECONDS:Ljava/util/concurrent/TimeUnit;
++
++    :try_start_54
++    invoke-virtual {v0, v1, v2, v3}, Lcom/android/camera/one/v2/autofocus/AFTriggerResult;->get(JLjava/util/concurrent/TimeUnit;)Z
++    :try_end_57
++    .catch Ljava/util/concurrent/TimeoutException; {:try_start_54 .. :try_end_57} :catch_58
++
++    return-void
++
++    :catch_58
++    move-exception v0
++
++    const-string v1, "CherylStill"
++
++    const-string v2, "AF timeout, proceeding to capture"
++
++    invoke-static {v1, v2}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
+ 
+@@ -540,3 +558,21 @@
+     .line 183
+-    invoke-virtual {v0}, Lcom/android/camera/one/v2/autofocus/AETriggerResult;->get()Z
++    const-wide/16 v1, 0x4b0
++
++    sget-object v3, Ljava/util/concurrent/TimeUnit;->MILLISECONDS:Ljava/util/concurrent/TimeUnit;
++
++    :try_start_54
++    invoke-virtual {v0, v1, v2, v3}, Lcom/android/camera/one/v2/autofocus/AETriggerResult;->get(JLjava/util/concurrent/TimeUnit;)Z
++    :try_end_57
++    .catch Ljava/util/concurrent/TimeoutException; {:try_start_54 .. :try_end_57} :catch_58
++
++    return-void
++
++    :catch_58
++    move-exception v0
++
++    const-string v1, "CherylStill"
++
++    const-string v2, "AE timeout, proceeding to capture"
++
++    invoke-static {v1, v2}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
+ 

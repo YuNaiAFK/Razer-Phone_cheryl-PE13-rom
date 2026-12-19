@@ -1,0 +1,104 @@
+diff --git a/fs/Ext4.cpp b/fs/Ext4.cpp
+index 0ae5cb3..3073f63 100644
+--- a/fs/Ext4.cpp
++++ b/fs/Ext4.cpp
+@@ -61,13 +61,13 @@ bool IsSupported() {
+            IsFilesystemSupported("ext4");
+ }
+ 
+-status_t Check(const std::string& source, const std::string& target, bool trusted) {
++status_t Check(const std::string& source, const std::string& target, bool trusted,
++               bool kernelReplay) {
+     // The following is shamelessly borrowed from fs_mgr.c, so it should be
+     // kept in sync with any changes over there.
+ 
+     const char* c_source = source.c_str();
+     const char* c_target = target.c_str();
+-    int ret;
+     long tmpmnt_flags = MS_NOATIME | MS_NOEXEC | MS_NOSUID;
+     char* tmpmnt_opts = (char*)"nomblk_io_submit,errors=remount-ro";
+ 
+@@ -84,8 +84,7 @@ status_t Check(const std::string& source, const std::string& target, bool truste
+      * filesytsem due to an error, e2fsck is still run to do a full check
+      * fix the filesystem.
+      */
+-    ret = mount(c_source, c_target, "ext4", tmpmnt_flags, tmpmnt_opts);
+-    if (!ret) {
++    if (kernelReplay && mount(c_source, c_target, "ext4", tmpmnt_flags, tmpmnt_opts) == 0) {
+         int i;
+         for (i = 0; i < 5; i++) {
+             // Try to umount 5 times before continuing on.
+diff --git a/fs/Ext4.h b/fs/Ext4.h
+index ad2c966..f3a5057 100644
+--- a/fs/Ext4.h
++++ b/fs/Ext4.h
+@@ -27,7 +27,8 @@ namespace ext4 {
+ 
+ bool IsSupported();
+ 
+-status_t Check(const std::string& source, const std::string& target, bool trusted);
++status_t Check(const std::string& source, const std::string& target, bool trusted,
++               bool kernelReplay = true);
+ status_t Mount(const std::string& source, const std::string& target, bool ro, bool remount,
+                bool executable, const std::string& opts = "", bool trusted = false,
+                bool portable = false);
+diff --git a/model/PrivateVolume.cpp b/model/PrivateVolume.cpp
+index c794a8c..66ec451 100644
+--- a/model/PrivateVolume.cpp
++++ b/model/PrivateVolume.cpp
+@@ -23,6 +23,7 @@
+ #include "fs/F2fs.h"
+ 
+ #include <android-base/logging.h>
++#include <android-base/properties.h>
+ #include <android-base/stringprintf.h>
+ #include <cutils/fs.h>
+ #include <libdm/dm.h>
+@@ -50,6 +51,11 @@ namespace vold {
+ static const unsigned int kMajorBlockLoop = 7;
+ static const unsigned int kMajorBlockMmc = 179;
+ 
++static bool isCherylSdPrivateVolume(dev_t device) {
++    return major(device) == kMajorBlockMmc &&
++           android::base::GetProperty("ro.product.device", "") == "cheryl";
++}
++
+ PrivateVolume::PrivateVolume(dev_t device, const KeyBuffer& keyRaw)
+     : VolumeBase(Type::kPrivate), mRawDevice(device), mKeyRaw(keyRaw) {
+     setId(StringPrintf("private:%u,%u", major(device), minor(device)));
+@@ -155,7 +161,11 @@ status_t PrivateVolume::doMount() {
+     }
+ 
+     if (mFsType == "ext4") {
+-        int res = ext4::Check(mDmDevPath, mPath, true);
++        // During OTA startup, other mount namespaces can inherit a temporary
++        // mount and keep the block device busy. Let e2fsck replay the journal.
++        const bool cherylSd = isCherylSdPrivateVolume(mRawDevice);
++        if (cherylSd) LOG(INFO) << getId() << " checking adopted ext4 before first mount";
++        int res = ext4::Check(mDmDevPath, mPath, true, !cherylSd);
+         if (res == 0 || res == 1) {
+             LOG(DEBUG) << getId() << " passed filesystem check";
+         } else {
+@@ -163,7 +173,8 @@ status_t PrivateVolume::doMount() {
+             return -EIO;
+         }
+ 
+-        if (ext4::Mount(mDmDevPath, mPath, false, false, true, "", true)) {
++        const char* opts = cherylSd ? "adopted_swcrypt_read" : "";
++        if (ext4::Mount(mDmDevPath, mPath, false, false, true, opts, true)) {
+             PLOG(ERROR) << getId() << " failed to mount";
+             return -EIO;
+         }
+@@ -239,8 +250,10 @@ status_t PrivateVolume::doFormat(const std::string& fsType) {
+     if (fsType == "auto") {
+         // For now, assume that all MMC devices are flash-based SD cards, and
+         // give everyone else ext4 because sysfs rotational isn't reliable.
+-        // Additionally, prefer f2fs for loop-based devices
+-        if ((major(mRawDevice) == kMajorBlockMmc ||
++        // Cheryl's kernel supports file encryption on ext4, not f2fs.
++        // On other devices, also prefer f2fs on loop devices.
++        if (!isCherylSdPrivateVolume(mRawDevice) &&
++            (major(mRawDevice) == kMajorBlockMmc ||
+              major(mRawDevice) == kMajorBlockLoop ||
+              IsVirtioBlkDevice(major(mRawDevice))) && f2fs::IsSupported()) {
+             resolvedFsType = "f2fs";

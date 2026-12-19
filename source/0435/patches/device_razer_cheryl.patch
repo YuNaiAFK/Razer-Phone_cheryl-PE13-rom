@@ -1,0 +1,636 @@
+diff --git a/AndroidProducts.mk b/AndroidProducts.mk
+index 6b97546..581bba4 100644
+--- a/AndroidProducts.mk
++++ b/AndroidProducts.mk
+@@ -15,4 +15,6 @@
+ #
+ 
+ PRODUCT_MAKEFILES := \
+-    $(LOCAL_DIR)/lineage_cheryl.mk
++    $(LOCAL_DIR)/aosp_cheryl.mk
++
++COMMON_LUNCH_CHOICES := aosp_cheryl-userdebug
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index cf41c1e..2bfea97 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -94,6 +94,7 @@ USE_DEVICE_SPECIFIC_GPS := true
+ DEVICE_FRAMEWORK_MANIFEST_FILE := $(DEVICE_PATH)/framework_manifest.xml
+ DEVICE_MANIFEST_FILE := $(DEVICE_PATH)/manifest.xml
+ DEVICE_MATRIX_FILE := $(DEVICE_PATH)/compatibility_matrix.xml
++DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += $(DEVICE_PATH)/local-oem/framework.xml
+ 
+ # Partitions
+ BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
+diff --git a/aosp_cheryl.mk b/aosp_cheryl.mk
+new file mode 100644
+index 0000000..044de37
+--- /dev/null
++++ b/aosp_cheryl.mk
+@@ -0,0 +1,59 @@
++#
++# Copyright (C) 2019 The LineageOS Project
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++#      http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++#
++
++# Boot animation
++TARGET_SCREEN_HEIGHT := 2560
++TARGET_SCREEN_WIDTH := 1440
++
++# Inherit 64-bit configs
++$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
++
++# Inherit from those products. Most specific first.
++$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
++
++# The archived Face Unlock dependency is unavailable; keep this feature off.
++TARGET_FACE_UNLOCK_SUPPORTED := false
++
++# Inherit common PixelExperience configuration.
++$(call inherit-product, vendor/aosp/config/common_full_phone.mk)
++
++# Inherit device configuration
++$(call inherit-product, device/razer/cheryl/device.mk)
++
++# Device identifier. This must come after all inclusions
++TARGET_BOOT_ANIMATION_RES := 1080
++TARGET_USES_AOSP_RECOVERY := true
++WITH_GMS := true
++
++PRODUCT_NAME := aosp_cheryl
++PRODUCT_DEVICE := cheryl
++PRODUCT_BRAND := razer
++PRODUCT_MODEL := Phone
++PRODUCT_MANUFACTURER := Razer
++
++PRODUCT_GMS_CLIENTID_BASE := android-razer
++
++PRODUCT_BUILD_PROP_OVERRIDES += \
++    PRIVATE_BUILD_DESC="cheryl-user 7.1.1 NMF26X-RZR-180118 3005 release-keys"
++
++BUILD_FINGERPRINT := razer/cheryl/cheryl:7.1.1/NMF26X-RZR-180118/3005:user/release-keys
++
++# ThemePicker is a privileged system_ext app; its allowlist must be on system_ext.
++PRODUCT_COPY_FILES += \
++    device/razer/cheryl/privapp-permissions-cheryl-themepicker.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-cheryl-themepicker.xml
++
++# Match Pixel Launcher search icon colors without changing its APK signature.
++PRODUCT_PACKAGES += CherylLauncherSearchFix
+diff --git a/configs/audio/audio_effects.xml b/configs/audio/audio_effects.xml
+index 7451b30..c692d46 100644
+--- a/configs/audio/audio_effects.xml
++++ b/configs/audio/audio_effects.xml
+@@ -28,6 +28,7 @@
+ 
+ <audio_effects_conf version="2.0" xmlns="http://schemas.android.com/audio/audio_effects_conf/v2_0">
+     <libraries>
++        <library name="dap" path="libswdap.so"/>
+         <library name="bundle" path="libbundlewrapper.so"/>
+         <library name="reverb" path="libreverbwrapper.so"/>
+         <library name="visualizer_sw" path="libvisualizer.so"/>
+@@ -42,6 +43,7 @@
+         <library name="audiosphere" path="libasphere.so"/>
+     </libraries>
+     <effects>
++        <effect name="dap" library="dap" uuid="9d4921da-8225-4f29-aefa-39537a04bcaa"/>
+         <effectProxy name="bassboost" library="proxy" uuid="14804144-a5ee-4d24-aa88-0002a5d5c51b">
+             <libsw library="bundle" uuid="8631f300-72e2-11df-b57e-0002a5d5c51b"/>
+             <libhw library="offload_bundle" uuid="2c4a8c24-1581-487f-94f6-0002a5d5c51b"/>
+diff --git a/device.mk b/device.mk
+index 758beeb..3e7faa1 100644
+--- a/device.mk
++++ b/device.mk
+@@ -144,6 +144,10 @@ PRODUCT_PACKAGES += \
+     android.hardware.bluetooth.audio-impl \
+     audio.bluetooth.default
+ 
++# Userspace fastboot in recovery on the original physical A/B layout.
++PRODUCT_PACKAGES += fastbootd
++PRODUCT_SYSTEM_PROPERTIES += ro.fastbootd.available=true
++
+ # Boot control
+ PRODUCT_PACKAGES += \
+     android.hardware.boot@1.0-impl.recovery \
+@@ -294,6 +298,7 @@ PRODUCT_PACKAGES += \
+ 
+ # NFC
+ PRODUCT_PACKAGES += \
++    NfcNci \
+     com.android.nfc_extras \
+     Tag
+ 
+@@ -441,3 +446,6 @@ PRODUCT_COPY_FILES += \
+ 
+ # Call the proprietary setup
+ $(call inherit-product, vendor/razer/cheryl/cheryl-vendor.mk)
++
++# Stock cheryl 7083 media apps and DAP service.
++$(call inherit-product, device/razer/cheryl/local-oem/oem.mk)
+diff --git a/doze/Android.bp b/doze/Android.bp
+index 4dd805d..45a35b9 100644
+--- a/doze/Android.bp
++++ b/doze/Android.bp
+@@ -14,7 +14,7 @@ android_app {
+     privileged: true,
+ 
+     static_libs: [
+-        "org.lineageos.settings.resources",
++        "org.pixelexperience.settings.resources",
+     ],
+ 
+     optimize: {
+diff --git a/local-oem/Android.bp b/local-oem/Android.bp
+new file mode 100644
+index 0000000..62319b0
+--- /dev/null
++++ b/local-oem/Android.bp
+@@ -0,0 +1,99 @@
++android_app_import {
++    name: "CherylRazerCamera",
++    apk: "blobs/system/system/priv-app/RazerCamera/RazerCamera.apk",
++    presigned: true,
++    privileged: false,
++    dex_preopt: { enabled: false },
++}
++
++android_app_import {
++    name: "CherylDaxUI",
++    apk: "blobs/system/system/app/DaxUI/DaxUI.apk",
++    presigned: true,
++    privileged: false,
++    dex_preopt: { enabled: false },
++}
++
++android_app_import {
++    name: "CheryldaxService",
++    apk: "blobs/system/system/priv-app/daxService/daxService.apk",
++    presigned: true,
++    privileged: true,
++    dex_preopt: { enabled: false },
++}
++
++cc_prebuilt_library_shared {
++    name: "cheryl_vendor.dolby.hardware.dms@1.0",
++    stem: "vendor.dolby.hardware.dms@1.0",
++    vendor: true,
++    strip: { none: true },
++    check_elf_files: false,
++    compile_multilib: "both",
++    arch: {
++        arm: { srcs: ["blobs/vendor/lib/vendor.dolby.hardware.dms@1.0.so"] },
++        arm64: { srcs: ["blobs/vendor/lib64/vendor.dolby.hardware.dms@1.0.so"] },
++    },
++}
++
++cc_prebuilt_library_shared {
++    name: "cheryl_vendor.dolby.hardware.dms@1.0-impl",
++    stem: "vendor.dolby.hardware.dms@1.0-impl",
++    vendor: true,
++    strip: { none: true },
++    check_elf_files: false,
++    compile_multilib: "64",
++    arch: {
++        arm64: { srcs: ["blobs/vendor/lib64/vendor.dolby.hardware.dms@1.0-impl.so"] },
++    },
++}
++
++cc_prebuilt_library_shared {
++    name: "cheryl_libdlbdsservice",
++    stem: "libdlbdsservice",
++    vendor: true,
++    strip: { none: true },
++    check_elf_files: false,
++    compile_multilib: "64",
++    arch: {
++        arm64: { srcs: ["blobs/vendor/lib64/libdlbdsservice.so"] },
++    },
++}
++
++cc_prebuilt_library_shared {
++    name: "cheryl_libdapparamstorage",
++    stem: "libdapparamstorage",
++    vendor: true,
++    strip: { none: true },
++    check_elf_files: false,
++    compile_multilib: "both",
++    arch: {
++        arm: { srcs: ["blobs/vendor/lib/libdapparamstorage.so"] },
++        arm64: { srcs: ["blobs/vendor/lib64/libdapparamstorage.so"] },
++    },
++}
++
++cc_prebuilt_library_shared {
++    name: "cheryl_libswdap",
++    stem: "libswdap",
++    vendor: true,
++    strip: { none: true },
++    check_elf_files: false,
++    compile_multilib: "both",
++    relative_install_path: "soundfx",
++    arch: {
++        arm: { srcs: ["blobs/vendor/lib/soundfx/libswdap.so"] },
++        arm64: { srcs: ["blobs/vendor/lib64/soundfx/libswdap.so"] },
++    },
++}
++
++cc_prebuilt_binary {
++    name: "cheryl_vendor.dolby.hardware.dms@1.0-service",
++    stem: "vendor.dolby.hardware.dms@1.0-service",
++    vendor: true,
++    strip: { none: true },
++    check_elf_files: false,
++    compile_multilib: "64",
++    relative_install_path: "hw",
++    srcs: ["blobs/vendor/bin/hw/vendor.dolby.hardware.dms@1.0-service"],
++}
++
+diff --git a/local-oem/cheryl-dax-compat.xml b/local-oem/cheryl-dax-compat.xml
+new file mode 100644
+index 0000000..61a6125
+--- /dev/null
++++ b/local-oem/cheryl-dax-compat.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<config>
++    <!-- The bundled Pie DAX service uses AudioEffect.EFFECT_TYPE_NULL. -->
++    <hidden-api-whitelisted-app package="com.dolby.daxservice" />
++    <hidden-api-whitelisted-app package="com.dolby.daxappui" />
++</config>
+diff --git a/local-oem/default-permissions-cheryl-camera.xml b/local-oem/default-permissions-cheryl-camera.xml
+new file mode 100644
+index 0000000..b3478d7
+--- /dev/null
++++ b/local-oem/default-permissions-cheryl-camera.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<exceptions>
++    <!-- The target-26 camera checks both legacy permissions before preview. -->
++    <exception package="com.razerzone.camera">
++        <permission name="android.permission.READ_EXTERNAL_STORAGE" fixed="false" />
++        <permission name="android.permission.WRITE_EXTERNAL_STORAGE" fixed="false" />
++    </exception>
++</exceptions>
+diff --git a/local-oem/framework.xml b/local-oem/framework.xml
+new file mode 100644
+index 0000000..96e46be
+--- /dev/null
++++ b/local-oem/framework.xml
+@@ -0,0 +1,170 @@
++<compatibility-matrix version="1.0" type="framework">
++    <hal format="hidl" optional="true">
++        <name>vendor.dolby.hardware.dms</name>
++        <version>1.0</version>
++        <interface>
++            <name>IDms</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>android.hardware.radio.deprecated</name>
++        <version>1.0</version>
++        <interface>
++            <name>IOemHook</name>
++            <instance>slot1</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>com.qualcomm.qti.ant</name>
++        <version>1.0</version>
++        <interface>
++            <name>IAntHci</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>com.qualcomm.qti.dpm.api</name>
++        <version>1.0</version>
++        <interface>
++            <name>IdpmQmi</name>
++            <instance>dpmQmiService</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>com.qualcomm.qti.imscmservice</name>
++        <version>2.0</version>
++        <interface>
++            <name>IImsCmService</name>
++            <instance>qti.ims.connectionmanagerservice</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>com.qualcomm.qti.uceservice</name>
++        <version>2.0</version>
++        <interface>
++            <name>IUceService</name>
++            <instance>com.qualcomm.qti.uceservice</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.display.config</name>
++        <version>1.9</version>
++        <interface>
++            <name>IDisplayConfig</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.qti.data.factory</name>
++        <version>2.0</version>
++        <interface>
++            <name>IFactory</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.qti.hardware.alarm</name>
++        <version>1.0</version>
++        <interface>
++            <name>IAlarm</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.qti.hardware.data.latency</name>
++        <version>1.0</version>
++        <interface>
++            <name>ILinkLatency</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.qti.hardware.perf</name>
++        <version>1.0</version>
++        <interface>
++            <name>IPerf</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.qti.hardware.radio.am</name>
++        <version>1.0</version>
++        <interface>
++            <name>IQcRilAudio</name>
++            <instance>slot1</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.qti.hardware.radio.ims</name>
++        <version>1.0</version>
++        <interface>
++            <name>IImsRadio</name>
++            <instance>imsradio0</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.qti.hardware.radio.lpa</name>
++        <version>1.0</version>
++        <interface>
++            <name>IUimLpa</name>
++            <instance>UimLpa0</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.qti.hardware.radio.qcrilhook</name>
++        <version>1.0</version>
++        <interface>
++            <name>IQtiOemHook</name>
++            <instance>oemhook0</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.qti.hardware.radio.qtiradio</name>
++        <version>1.0</version>
++        <interface>
++            <name>IQtiRadio</name>
++            <instance>slot1</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.qti.hardware.radio.uim</name>
++        <version>1.1</version>
++        <interface>
++            <name>IUim</name>
++            <instance>Uim0</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.qti.hardware.radio.uim_remote_client</name>
++        <version>1.0</version>
++        <interface>
++            <name>IUimRemoteServiceClient</name>
++            <instance>uimRemoteClient0</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.qti.hardware.radio.uim_remote_server</name>
++        <version>1.0</version>
++        <interface>
++            <name>IUimRemoteServiceServer</name>
++            <instance>uimRemoteServer0</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.qti.ims.callinfo</name>
++        <version>1.0</version>
++        <interface>
++            <name>IService</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl" optional="true">
++        <name>vendor.qti.imsrtpservice</name>
++        <version>1.0</version>
++        <interface>
++            <name>IRTPService</name>
++            <instance>imsrtpservice</instance>
++        </interface>
++    </hal>
++</compatibility-matrix>
+diff --git a/local-oem/oem.mk b/local-oem/oem.mk
+new file mode 100644
+index 0000000..b1dbae8
+--- /dev/null
++++ b/local-oem/oem.mk
+@@ -0,0 +1,8 @@
++PRODUCT_PACKAGES += CherylRazerCamera CherylDaxUI CheryldaxService cheryl_vendor.dolby.hardware.dms@1.0 cheryl_vendor.dolby.hardware.dms@1.0-impl cheryl_libdlbdsservice cheryl_libdapparamstorage cheryl_libswdap cheryl_vendor.dolby.hardware.dms@1.0-service
++PRODUCT_COPY_FILES += device/razer/cheryl/local-oem/blobs/vendor/etc/dolby/dax-default.xml:vendor/etc/dolby/dax-default.xml
++PRODUCT_COPY_FILES += device/razer/cheryl/local-oem/blobs/vendor/etc/init/vendor.dolby.hardware.dms@1.0-service.rc:vendor/etc/init/vendor.dolby.hardware.dms@1.0-service.rc
++PRODUCT_COPY_FILES += device/razer/cheryl/local-oem/blobs/system/system/etc/permissions/com.dolby.daxservice.xml:system/etc/permissions/com.dolby.daxservice.xml
++
++PRODUCT_COPY_FILES += device/razer/cheryl/local-oem/cheryl-dax-compat.xml:system/etc/sysconfig/cheryl-dax-compat.xml
++
++PRODUCT_COPY_FILES += device/razer/cheryl/local-oem/default-permissions-cheryl-camera.xml:system/etc/default-permissions/default-permissions-cheryl-camera.xml
+diff --git a/manifest.xml b/manifest.xml
+index e9e1e07..2b2802e 100644
+--- a/manifest.xml
++++ b/manifest.xml
+@@ -391,4 +391,10 @@
+             <instance>imsrtpservice</instance>
+         </interface>
+     </hal>
++    <hal format="hidl">
++        <name>vendor.dolby.hardware.dms</name>
++        <transport>hwbinder</transport>
++        <version>1.0</version>
++        <interface><name>IDms</name><instance>default</instance></interface>
++    </hal>
+ </manifest>
+diff --git a/privapp-permissions-cheryl-themepicker.xml b/privapp-permissions-cheryl-themepicker.xml
+new file mode 100644
+index 0000000..da6e947
+--- /dev/null
++++ b/privapp-permissions-cheryl-themepicker.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<permissions>
++    <privapp-permissions package="com.android.wallpaper">
++        <permission name="android.permission.BIND_WALLPAPER" />
++        <permission name="android.permission.CHANGE_OVERLAY_PACKAGES" />
++        <permission name="android.permission.MODIFY_DAY_NIGHT_MODE" />
++        <permission name="android.permission.READ_WALLPAPER_INTERNAL" />
++        <permission name="android.permission.SET_WALLPAPER_COMPONENT" />
++        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
++    </privapp-permissions>
++</permissions>
+diff --git a/rootdir/etc/fstab.qcom b/rootdir/etc/fstab.qcom
+index f2805bf..332eb97 100644
+--- a/rootdir/etc/fstab.qcom
++++ b/rootdir/etc/fstab.qcom
+@@ -10,5 +10,5 @@
+ /dev/block/bootdevice/by-name/bluetooth   /vendor/bt_firmware    vfat    ro,shortname=lower,uid=1002,gid=3002,dmask=227,fmask=337,context=u:object_r:bt_firmware_file:s0    wait,slotselect
+ /dev/block/bootdevice/by-name/misc        /misc                  emmc    defaults                                                                                           defaults
+ 
+-/devices/soc/c0a4900.sdhci/mmc_host*      auto                   auto    defaults                                                                                           wait,voldmanaged=sdcard1:auto
++/devices/soc/c0a4900.sdhci/mmc_host*      auto                   auto    defaults                                                                                           wait,voldmanaged=sdcard1:auto,encryptable=userdata
+ /devices/*/xhci-hcd.0.auto*               auto                   auto    defaults                                                                                           voldmanaged=usb:auto
+diff --git a/rro_overlays/CherylLauncherSearchFix/Android.bp b/rro_overlays/CherylLauncherSearchFix/Android.bp
+new file mode 100644
+index 0000000..660af84
+--- /dev/null
++++ b/rro_overlays/CherylLauncherSearchFix/Android.bp
+@@ -0,0 +1,4 @@
++runtime_resource_overlay {
++    name: "CherylLauncherSearchFix",
++    product_specific: true,
++}
+diff --git a/rro_overlays/CherylLauncherSearchFix/AndroidManifest.xml b/rro_overlays/CherylLauncherSearchFix/AndroidManifest.xml
+new file mode 100644
+index 0000000..08be28a
+--- /dev/null
++++ b/rro_overlays/CherylLauncherSearchFix/AndroidManifest.xml
+@@ -0,0 +1,6 @@
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    package="org.cheryl.overlay.launchersearch">
++    <application android:hasCode="false" />
++    <overlay android:targetPackage="com.google.android.apps.nexuslauncher"
++        android:isStatic="true" android:priority="10" />
++</manifest>
+diff --git a/rro_overlays/CherylLauncherSearchFix/res/drawable-night/ic_search.xml b/rro_overlays/CherylLauncherSearchFix/res/drawable-night/ic_search.xml
+new file mode 100644
+index 0000000..543da8c
+--- /dev/null
++++ b/rro_overlays/CherylLauncherSearchFix/res/drawable-night/ic_search.xml
+@@ -0,0 +1,7 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp" android:height="24dp"
++    android:viewportWidth="24" android:viewportHeight="24">
++    <!-- Avoid a private framework attribute ID from the stock Pixel framework. -->
++    <path android:fillColor="#FFC4C7C5"
++        android:pathData="M20.49,19l-5.73,-5.73C15.53,12.2 16,10.91 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.41,0 2.7,-0.47 3.77,-1.24L19,20.49 20.49,19zM5,9.5C5,7.01 7.01,5 9.5,5S14,7.01 14,9.5 11.99,14 9.5,14 5,11.99 5,9.5z" />
++</vector>
+diff --git a/rro_overlays/CherylLauncherSearchFix/res/drawable/ic_search.xml b/rro_overlays/CherylLauncherSearchFix/res/drawable/ic_search.xml
+new file mode 100644
+index 0000000..9e8b2b4
+--- /dev/null
++++ b/rro_overlays/CherylLauncherSearchFix/res/drawable/ic_search.xml
+@@ -0,0 +1,7 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp" android:height="24dp"
++    android:viewportWidth="24" android:viewportHeight="24">
++    <!-- Avoid a private framework attribute ID from the stock Pixel framework. -->
++    <path android:fillColor="#FF444746"
++        android:pathData="M20.49,19l-5.73,-5.73C15.53,12.2 16,10.91 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.41,0 2.7,-0.47 3.77,-1.24L19,20.49 20.49,19zM5,9.5C5,7.01 7.01,5 9.5,5S14,7.01 14,9.5 11.99,14 9.5,14 5,11.99 5,9.5z" />
++</vector>
+diff --git a/rro_overlays/CherylLauncherSearchFix/res/values-night/recents_colors.xml b/rro_overlays/CherylLauncherSearchFix/res/values-night/recents_colors.xml
+new file mode 100644
+index 0000000..c872aff
+--- /dev/null
++++ b/rro_overlays/CherylLauncherSearchFix/res/values-night/recents_colors.xml
+@@ -0,0 +1,3 @@
++<resources>
++    <color name="cheryl_recents_foreground">@android:color/system_accent1_100</color>
++</resources>
+diff --git a/rro_overlays/CherylLauncherSearchFix/res/values/recents_colors.xml b/rro_overlays/CherylLauncherSearchFix/res/values/recents_colors.xml
+new file mode 100644
+index 0000000..6c2943e
+--- /dev/null
++++ b/rro_overlays/CherylLauncherSearchFix/res/values/recents_colors.xml
+@@ -0,0 +1,17 @@
++<resources>
++    <!-- Preserve the stock launcher base style. Quickstep mistakenly reads the
++         framework spell-check text appearance as an overlay foreground color. -->
++    <style name="BaseLauncherTheme" parent="@android:style/Theme.DeviceDefault.DayNight">
++        <item name="android:windowBackground">@android:color/transparent</item>
++        <item name="android:windowNoTitle">true</item>
++        <item name="android:windowShowWallpaper">true</item>
++        <item name="android:colorBackgroundCacheHint">@null</item>
++        <item name="android:windowActionBar">false</item>
++        <item name="android:colorEdgeEffect">#FF757575</item>
++        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
++        <item name="android:enforceStatusBarContrast">false</item>
++        <item name="android:enforceNavigationBarContrast">false</item>
++        <item name="*android:textAppearanceMisspelledSuggestion">@color/cheryl_recents_foreground</item>
++    </style>
++    <color name="cheryl_recents_foreground">@android:color/system_accent1_900</color>
++</resources>
+diff --git a/sepolicy/vendor/cheryl_dms.te b/sepolicy/vendor/cheryl_dms.te
+new file mode 100644
+index 0000000..99f8bcb
+--- /dev/null
++++ b/sepolicy/vendor/cheryl_dms.te
+@@ -0,0 +1,16 @@
++
++hal_attribute(cheryl_dms)
++type hal_cheryl_dms_hwservice, hwservice_manager_type, protected_hwservice;
++hal_attribute_hwservice(hal_cheryl_dms, hal_cheryl_dms_hwservice)
++type hal_cheryl_dms_default, domain;
++hal_server_domain(hal_cheryl_dms_default, hal_cheryl_dms)
++type hal_cheryl_dms_default_exec, exec_type, vendor_file_type, file_type;
++init_daemon_domain(hal_cheryl_dms_default)
++hwbinder_use(hal_cheryl_dms_default)
++hal_client_domain(hal_audio_default, hal_cheryl_dms)
++hal_client_domain(priv_app, hal_cheryl_dms)
++binder_call(hal_cheryl_dms_client, hal_cheryl_dms_server)
++binder_call(hal_cheryl_dms_server, hal_cheryl_dms_client)
++type cheryl_dolby_data_file, file_type, data_file_type;
++allow hal_cheryl_dms_default cheryl_dolby_data_file:dir create_dir_perms;
++allow hal_cheryl_dms_default cheryl_dolby_data_file:file create_file_perms;
+diff --git a/sepolicy/vendor/file_contexts b/sepolicy/vendor/file_contexts
+index 38f68c7..4ccab7b 100644
+--- a/sepolicy/vendor/file_contexts
++++ b/sepolicy/vendor/file_contexts
+@@ -16,3 +16,5 @@
+ # RFS
+ /data/misc/fih_atl(/.*)?                                      u:object_r:data_rfs_shared_hlos_file:s0
+ /data/misc/fih_mcfg(/.*)?                                     u:object_r:data_rfs_shared_hlos_file:s0
++/vendor/bin/hw/vendor\.dolby\.hardware\.dms@1\.0-service u:object_r:hal_cheryl_dms_default_exec:s0
++/data/vendor/dolby(/.*)? u:object_r:cheryl_dolby_data_file:s0
+diff --git a/sepolicy/vendor/hwservice_contexts b/sepolicy/vendor/hwservice_contexts
+index 4f52397..7bc99b5 100644
+--- a/sepolicy/vendor/hwservice_contexts
++++ b/sepolicy/vendor/hwservice_contexts
+@@ -1,2 +1,3 @@
+ vendor.nxp.nxpese::INxpEse                                    u:object_r:nxpese_hwservice:s0
+ vendor.nxp.nxpnfc::INxpNfc                                    u:object_r:nxpnfc_hwservice:s0
++vendor.dolby.hardware.dms::IDms u:object_r:hal_cheryl_dms_hwservice:s0

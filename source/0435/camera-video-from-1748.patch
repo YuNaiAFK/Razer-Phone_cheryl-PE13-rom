@@ -1,0 +1,530 @@
+diff --git a/before/com/android/camera/CameraActivity.smali b/after/com/android/camera/CameraActivity.smali
+index 223a56f..cfefa96 100644
+--- a/before/com/android/camera/CameraActivity.smali
++++ b/after/com/android/camera/CameraActivity.smali
+@@ -7716,3 +7716,14 @@
+ 
++    invoke-static {}, Landroid/hardware/Camera;->getNumberOfCameras()I
++
++    move-result v1
++
++    if-gtz v1, :cond_10
++
++    invoke-static {p0}, Lcom/android/camera/PreviewRecovery;->schedule(Landroid/app/Activity;)Z
++
++    return-void
++
+     .line 3078
++    :cond_10
+     invoke-static {v0}, Landroid/util/CameraPerformanceTracker;->onEvent(I)V
+@@ -7730,3 +7741,3 @@
+ 
+-    if-eq p1, v0, :cond_23
++    if-eq p1, v0, :cond_2d
+ 
+@@ -7743,6 +7754,6 @@
+ 
+-    if-ne p1, v0, :cond_2c
++    if-ne p1, v0, :cond_36
+ 
+     .line 3082
+-    :cond_23
++    :cond_2d
+     iget-object v0, p0, Lcom/android/camera/CameraActivity;->l:Lcom/android/camera/settings/SettingsManager;
+@@ -7756,3 +7767,3 @@
+     .line 3090
+-    :cond_2c
++    :cond_36
+     invoke-virtual {p0}, Lcom/android/camera/CameraActivity;->getResources()Landroid/content/res/Resources;
+@@ -7767,3 +7778,3 @@
+ 
+-    if-ne p1, v0, :cond_3d
++    if-ne p1, v0, :cond_47
+ 
+@@ -7775,3 +7786,3 @@
+     .line 3095
+-    :cond_3d
++    :cond_47
+     iget-object v0, p0, Lcom/android/camera/CameraActivity;->t:Lcom/android/camera/CameraModule;
+diff --git a/before/com/android/camera/FatalErrorHandlerImpl.smali b/after/com/android/camera/FatalErrorHandlerImpl.smali
+index ce4c78d..3c02705 100644
+--- a/before/com/android/camera/FatalErrorHandlerImpl.smali
++++ b/after/com/android/camera/FatalErrorHandlerImpl.smali
+@@ -44,2 +44,28 @@
+ 
++.method public static recoverPreview(Lcom/android/camera/FatalErrorHandler;)V
++    .registers 2
++
++    instance-of v0, p0, Lcom/android/camera/FatalErrorHandlerImpl;
++
++    if-eqz v0, :cond_f
++
++    move-object v0, p0
++
++    check-cast v0, Lcom/android/camera/FatalErrorHandlerImpl;
++
++    iget-object v0, v0, Lcom/android/camera/FatalErrorHandlerImpl;->b:Landroid/app/Activity;
++
++    invoke-static {v0}, Lcom/android/camera/PreviewRecovery;->schedule(Landroid/app/Activity;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_12
++
++    :cond_f
++    invoke-interface {p0}, Lcom/android/camera/FatalErrorHandler;->onGenericCameraAccessFailure()V
++
++    :cond_12
++    return-void
++.end method
++
+ 
+diff --git a/after/com/android/camera/PreviewRecovery.smali b/after/com/android/camera/PreviewRecovery.smali
+new file mode 100644
+index 0000000..be5e09c
+--- /dev/null
++++ b/after/com/android/camera/PreviewRecovery.smali
+@@ -0,0 +1,169 @@
++.class public final Lcom/android/camera/PreviewRecovery;
++.super Ljava/lang/Object;
++.source "PreviewRecovery.java"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# static fields
++.field private static next:J
++
++
++# instance fields
++.field private final a:Lcom/android/camera/CameraActivity;
++
++
++# direct methods
++.method private constructor <init>(Lcom/android/camera/CameraActivity;)V
++    .registers 2
++
++    .line 8
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lcom/android/camera/PreviewRecovery;->a:Lcom/android/camera/CameraActivity;
++
++    return-void
++.end method
++
++.method public static declared-synchronized schedule(Landroid/app/Activity;)Z
++    .registers 6
++
++    const-class v0, Lcom/android/camera/PreviewRecovery;
++
++    monitor-enter v0
++
++    .line 10
++    :try_start_3
++    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
++
++    move-result-wide v1
++
++    .line 11
++    instance-of v3, p0, Lcom/android/camera/CameraActivity;
++
++    if-eqz v3, :cond_2f
++
++    sget-wide v3, Lcom/android/camera/PreviewRecovery;->next:J
++
++    cmp-long v3, v1, v3
++
++    if-gez v3, :cond_12
++
++    goto :goto_2f
++
++    .line 12
++    :cond_12
++    const-wide/16 v3, 0x3a98
++
++    add-long/2addr v1, v3
++
++    sput-wide v1, Lcom/android/camera/PreviewRecovery;->next:J
++
++    .line 13
++    new-instance v1, Landroid/os/Handler;
++
++    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
++
++    move-result-object v2
++
++    invoke-direct {v1, v2}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
++
++    new-instance v2, Lcom/android/camera/PreviewRecovery;
++
++    check-cast p0, Lcom/android/camera/CameraActivity;
++
++    invoke-direct {v2, p0}, Lcom/android/camera/PreviewRecovery;-><init>(Lcom/android/camera/CameraActivity;)V
++
++    const-wide/16 v3, 0x578
++
++    invoke-virtual {v1, v2, v3, v4}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    move-result p0
++    :try_end_2d
++    .catchall {:try_start_3 .. :try_end_2d} :catchall_32
++
++    monitor-exit v0
++
++    return p0
++
++    .line 11
++    :cond_2f
++    :goto_2f
++    const/4 p0, 0x0
++
++    monitor-exit v0
++
++    return p0
++
++    .line 9
++    :catchall_32
++    move-exception p0
++
++    monitor-exit v0
++
++    throw p0
++.end method
++
++
++# virtual methods
++.method public run()V
++    .registers 3
++
++    .line 16
++    iget-object v0, p0, Lcom/android/camera/PreviewRecovery;->a:Lcom/android/camera/CameraActivity;
++
++    invoke-virtual {v0}, Lcom/android/camera/CameraActivity;->isFinishing()Z
++
++    move-result v0
++
++    if-nez v0, :cond_34
++
++    iget-object v0, p0, Lcom/android/camera/PreviewRecovery;->a:Lcom/android/camera/CameraActivity;
++
++    invoke-virtual {v0}, Lcom/android/camera/CameraActivity;->isDestroyed()Z
++
++    move-result v0
++
++    if-nez v0, :cond_34
++
++    iget-object v0, p0, Lcom/android/camera/PreviewRecovery;->a:Lcom/android/camera/CameraActivity;
++
++    invoke-virtual {v0}, Lcom/android/camera/CameraActivity;->isPaused()Z
++
++    move-result v0
++
++    if-nez v0, :cond_34
++
++    iget-object v0, p0, Lcom/android/camera/PreviewRecovery;->a:Lcom/android/camera/CameraActivity;
++
++    invoke-virtual {v0}, Lcom/android/camera/CameraActivity;->isRecording()Z
++
++    move-result v0
++
++    if-nez v0, :cond_34
++
++    iget-object v0, p0, Lcom/android/camera/PreviewRecovery;->a:Lcom/android/camera/CameraActivity;
++
++    invoke-virtual {v0}, Lcom/android/camera/CameraActivity;->hasWindowFocus()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_34
++
++    .line 17
++    const-string v0, "CherylPreview"
++
++    const-string v1, "Reopening after device loss"
++
++    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    .line 18
++    iget-object v0, p0, Lcom/android/camera/PreviewRecovery;->a:Lcom/android/camera/CameraActivity;
++
++    invoke-virtual {v0}, Lcom/android/camera/CameraActivity;->recreate()V
++
++    .line 20
++    :cond_34
++    return-void
++.end method
+diff --git a/before/com/android/camera/VideoModule$3.smali b/after/com/android/camera/VideoModule$3.smali
+index a748669..4db5a0d 100644
+--- a/before/com/android/camera/VideoModule$3.smali
++++ b/after/com/android/camera/VideoModule$3.smali
+@@ -67,2 +67,6 @@
+ 
++    invoke-static {p1}, Lcom/android/camera/VideoModule;->resolveVideoCamera(I)I
++
++    move-result p1
++
+     .line 742
+@@ -74,3 +78,3 @@
+ 
+-    if-nez v0, :cond_51
++    if-nez v0, :cond_55
+ 
+@@ -90,8 +94,8 @@
+ 
+-    if-eqz v0, :cond_30
++    if-eqz v0, :cond_34
+ 
+-    goto :goto_51
++    goto :goto_55
+ 
+     .line 745
+-    :cond_30
++    :cond_34
+     iget-object v0, p0, Lcom/android/camera/VideoModule$3;->a:Lcom/android/camera/VideoModule;
+@@ -130,4 +134,4 @@
+ 
+-    :cond_51
+-    :goto_51
++    :cond_55
++    :goto_55
+     return-void
+diff --git a/before/com/android/camera/VideoModule.smali b/after/com/android/camera/VideoModule.smali
+index 9f965c9..0bdaba7 100644
+--- a/before/com/android/camera/VideoModule.smali
++++ b/after/com/android/camera/VideoModule.smali
+@@ -4584,3 +4584,3 @@
+ .method private p()V
+-    .registers 3
++    .registers 4
+ 
+@@ -4603,2 +4603,18 @@
+ 
++    invoke-interface {v0}, Lcom/android/camera/app/CameraProvider;->getNumberOfCameras()I
++
++    move-result v2
++
++    if-ge v1, v2, :cond_16
++
++    if-gez v1, :cond_1c
++
++    :cond_16
++    iget-object v0, p0, Lcom/android/camera/VideoModule;->e:Lcom/android/camera/CameraActivity;
++
++    invoke-static {v0}, Lcom/android/camera/PreviewRecovery;->schedule(Landroid/app/Activity;)Z
++
++    return-void
++
++    :cond_1c
+     invoke-interface {v0, v1}, Lcom/android/camera/app/CameraProvider;->getCharacteristics(I)Lcom/android/camera/ex/CameraDeviceInfo$Characteristics;
+@@ -4619,3 +4635,3 @@
+ 
+-    if-eqz v0, :cond_24
++    if-eqz v0, :cond_32
+ 
+@@ -4629,6 +4645,6 @@
+     .line 1185
+-    :cond_24
++    :cond_32
+     iget-object v0, p0, Lcom/android/camera/VideoModule;->ag:Lcom/android/camera/FocusOverlayManager;
+ 
+-    if-eqz v0, :cond_2f
++    if-eqz v0, :cond_3d
+ 
+@@ -4641,3 +4657,3 @@
+ 
+-    :cond_2f
++    :cond_3d
+     return-void
+@@ -4874,2 +4890,21 @@
+ 
++.method static resolveVideoCamera(I)I
++    .registers 2
++
++    const/4 v0, 0x3
++
++    if-ne p0, v0, :cond_a
++
++    invoke-static {}, Landroid/hardware/Camera;->getNumberOfCameras()I
++
++    move-result v0
++
++    if-lt p0, v0, :cond_a
++
++    const/4 p0, 0x0
++
++    :cond_a
++    return p0
++.end method
++
+ .method static synthetic s(Lcom/android/camera/VideoModule;)Lcom/android/camera/ex/CameraAgent$CameraProxy;
+@@ -6477,2 +6512,6 @@
+ 
++    invoke-static {p1}, Lcom/android/camera/VideoModule;->resolveVideoCamera(I)I
++
++    move-result p1
++
+     iput p1, p0, Lcom/android/camera/VideoModule;->j:I
+diff --git a/before/com/android/camera/one/v2/Camera2OneCameraOpenerImpl$1.smali b/after/com/android/camera/one/v2/Camera2OneCameraOpenerImpl$1.smali
+index 75dff74..ff0a645 100644
+--- a/before/com/android/camera/one/v2/Camera2OneCameraOpenerImpl$1.smali
++++ b/after/com/android/camera/one/v2/Camera2OneCameraOpenerImpl$1.smali
+@@ -137,3 +137,3 @@
+ 
+-    goto :goto_15
++    goto :goto_18
+ 
+@@ -141,7 +141,9 @@
+     :cond_10
++    invoke-virtual {p1}, Landroid/hardware/camera2/CameraDevice;->close()V
++
+     iget-object p0, p0, Lcom/android/camera/one/v2/Camera2OneCameraOpenerImpl$1;->b:Lcom/android/camera/FatalErrorHandler;
+ 
+-    invoke-interface {p0}, Lcom/android/camera/FatalErrorHandler;->onGenericCameraAccessFailure()V
++    invoke-static {p0}, Lcom/android/camera/FatalErrorHandlerImpl;->recoverPreview(Lcom/android/camera/FatalErrorHandler;)V
+ 
+-    :goto_15
++    :goto_18
+     return-void
+diff --git a/before/com/android/camera/settings/SettingsManager.smali b/after/com/android/camera/settings/SettingsManager.smali
+index 08b13b3..9940d87 100644
+--- a/before/com/android/camera/settings/SettingsManager.smali
++++ b/after/com/android/camera/settings/SettingsManager.smali
+@@ -308,2 +308,50 @@
+ 
++.method private static logicalLens(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++    .registers 4
++
++    const-string v0, "default_scope"
++
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_28
++
++    sget-object v0, Lcom/android/camera/settings/Keys;->KEY_CAMERA_ID:Ljava/lang/String;
++
++    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_28
++
++    invoke-static {}, Lcom/android/camera/settings/Keys;->isTuningMode()Z
++
++    move-result v0
++
++    if-nez v0, :cond_28
++
++    const-string v0, "0"
++
++    invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_26
++
++    const-string v0, "2"
++
++    invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_28
++
++    :cond_26
++    const-string p2, "3"
++
++    :cond_28
++    return-object p2
++.end method
++
+ 
+@@ -638,3 +686,3 @@
+ 
+-    if-eqz v1, :cond_48
++    if-eqz v1, :cond_4c
+ 
+@@ -645,3 +693,3 @@
+ 
+-    goto :goto_48
++    goto :goto_4c
+ 
+@@ -653,2 +701,6 @@
+ 
++    invoke-static {p1, p2, p0}, Lcom/android/camera/settings/SettingsManager;->logicalLens(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p0
++
+     const/4 v2, 0x0
+@@ -656,6 +708,6 @@
+     .line 458
+-    :goto_14
++    :goto_18
+     array-length v3, v1
+ 
+-    if-ge v2, v3, :cond_24
++    if-ge v2, v3, :cond_28
+ 
+@@ -668,3 +720,3 @@
+ 
+-    if-eqz v3, :cond_21
++    if-eqz v3, :cond_25
+ 
+@@ -675,9 +727,9 @@
+ 
+-    :cond_21
++    :cond_25
+     add-int/lit8 v2, v2, 0x1
+ 
+-    goto :goto_14
++    goto :goto_18
+ 
+     .line 463
+-    :cond_24
++    :cond_28
+     new-instance p0, Ljava/lang/IllegalStateException;
+@@ -713,4 +765,4 @@
+     .line 453
+-    :cond_48
+-    :goto_48
++    :cond_4c
++    :goto_4c
+     new-instance p0, Ljava/lang/IllegalArgumentException;
+@@ -741,3 +793,3 @@
+ 
+-    :catchall_67
++    :catchall_6b
+     move-exception p0
+@@ -746,4 +798,4 @@
+     monitor-exit v0
+-    :try_end_69
+-    .catchall {:try_start_3 .. :try_end_69} :catchall_67
++    :try_end_6d
++    .catchall {:try_start_3 .. :try_end_6d} :catchall_6b
+ 
+@@ -1471,2 +1523,6 @@
+ 
++    invoke-static {p1, p2, p3}, Lcom/android/camera/settings/SettingsManager;->logicalLens(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p3
++
+     .line 473
+@@ -1477,3 +1533,3 @@
+     .line 474
+-    :try_start_3
++    :try_start_7
+     invoke-direct {p0, p1}, Lcom/android/camera/settings/SettingsManager;->c(Ljava/lang/String;)Landroid/content/SharedPreferences;
+@@ -1498,3 +1554,3 @@
+ 
+-    :catchall_14
++    :catchall_18
+     move-exception p0
+@@ -1502,4 +1558,4 @@
+     monitor-exit v0
+-    :try_end_16
+-    .catchall {:try_start_3 .. :try_end_16} :catchall_14
++    :try_end_1a
++    .catchall {:try_start_7 .. :try_end_1a} :catchall_18
+ 

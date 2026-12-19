@@ -1,0 +1,58 @@
+diff --git a/res/values-zh-rCN/gesture_handle_strings.xml b/res/values-zh-rCN/gesture_handle_strings.xml
+new file mode 100644
+index 0000000..ff6600e
+--- /dev/null
++++ b/res/values-zh-rCN/gesture_handle_strings.xml
+@@ -0,0 +1,4 @@
++<resources>
++    <string name="hide_gesture_navigation_handle_title">隐藏手势条</string>
++    <string name="hide_gesture_navigation_handle_summary">让应用延伸到屏幕底边，同时保留导航手势。</string>
++</resources>
+diff --git a/res/values-zh-rHK/gesture_handle_strings.xml b/res/values-zh-rHK/gesture_handle_strings.xml
+new file mode 100644
+index 0000000..0aad93b
+--- /dev/null
++++ b/res/values-zh-rHK/gesture_handle_strings.xml
+@@ -0,0 +1,4 @@
++<resources>
++    <string name="hide_gesture_navigation_handle_title">隱藏手勢列</string>
++    <string name="hide_gesture_navigation_handle_summary">讓應用程式延伸至螢幕底部，並保留導覽手勢。</string>
++</resources>
+diff --git a/res/values-zh-rTW/gesture_handle_strings.xml b/res/values-zh-rTW/gesture_handle_strings.xml
+new file mode 100644
+index 0000000..401fb2e
+--- /dev/null
++++ b/res/values-zh-rTW/gesture_handle_strings.xml
+@@ -0,0 +1,4 @@
++<resources>
++    <string name="hide_gesture_navigation_handle_title">隱藏手勢列</string>
++    <string name="hide_gesture_navigation_handle_summary">讓應用程式延伸至畫面底緣，並保留導覽手勢。</string>
++</resources>
+diff --git a/res/values/gesture_handle_strings.xml b/res/values/gesture_handle_strings.xml
+new file mode 100644
+index 0000000..983f299
+--- /dev/null
++++ b/res/values/gesture_handle_strings.xml
+@@ -0,0 +1,4 @@
++<resources>
++    <string name="hide_gesture_navigation_handle_title">Hide gesture bar</string>
++    <string name="hide_gesture_navigation_handle_summary">Let apps extend to the bottom edge while keeping navigation gestures available.</string>
++</resources>
+diff --git a/res/xml/gesture_navigation_settings.xml b/res/xml/gesture_navigation_settings.xml
+index 022583c..6466e17 100644
+--- a/res/xml/gesture_navigation_settings.xml
++++ b/res/xml/gesture_navigation_settings.xml
+@@ -23,6 +23,13 @@
+     android:title="@string/gesture_settings_activity_title"
+     settings:keywords="@string/keywords_gesture_navigation_settings">
+ 
++    <SwitchPreference
++        android:key="hide_gesture_navigation_handle"
++        android:persistent="false"
++        android:title="@string/hide_gesture_navigation_handle_title"
++        android:summary="@string/hide_gesture_navigation_handle_summary"
++        settings:controller="com.android.settings.gestures.GestureNavigationHandlePreferenceController" />
++
+     <PreferenceCategory
+         android:key="assistant_gesture_category"
+         android:persistent="false"
