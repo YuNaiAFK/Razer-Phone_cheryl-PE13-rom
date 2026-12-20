@@ -1,8 +1,14 @@
 # Razer Phone 第一代｜PixelExperience 13
 
-**0435 · 2026 年 12 月 19 日**　適用於 Razer Phone 第一代（`cheryl`），不適用於 Razer Phone 2（`aura`）。這是以 Android 13（API 33）與 Linux 4.4.302 為基礎的非官方移植版。
+**0846 · 2026 年 12 月 20 日**　適用於 Razer Phone 第一代（`cheryl`），不適用於 Razer Phone 2（`aura`）。這是以 Android 13（API 33）與 Linux 4.4.302 為基礎的非官方移植版。
 
-**[下載 0435 完整刷機包（1.50 GB）](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261219-0435-sd-mount-fix-clean/PixelExperience_cheryl-13.0-20261219-0435-SD-MOUNT-FIX-TEST-CLEAN-UNOFFICIAL.zip)**　·　[0435 發布說明](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261219-0435-sd-mount-fix-clean)　·　[歷代版本](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases)　·　[原始碼與建置](source/0435/)
+**[下載 0846 完整刷機包（1.51 GB）](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261220-0846-dolby-toggle-fix-clean/PixelExperience_cheryl-13.0-20261220-0846-DOLBY-TOGGLE-FIX-CLEAN-UNOFFICIAL.zip)**　·　[0846 發布說明](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261220-0846-dolby-toggle-fix-clean)　·　[歷代版本](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases)　·　[原始碼與建置](source/0846/)
+
+## 0846 修正播放中重新開啟 Dolby Atmos 後音效失效
+
+音樂持續播放時，關閉再開啟杜比，過去可能出現開關顯示已開啟、系統卻仍將音效掛起的情況。0846 已將修正整合進 AudioFlinger，保留 Qualcomm 音量監聽，不需另外安裝 Magisk 修復模組。
+
+在 0435 實機上載入修正版，以網易雲音樂外放，連續測試 5 輪關閉與開啟。每次開啟後 Dolby DAP 均恢復執行。0846 完整包內的 64 位元音訊元件與實測版本一致；完整包尚未上機驗證。
 
 ## 0435 修正擴容卡首次開機無法掛載
 
@@ -15,15 +21,15 @@
 ## 從同系列 PE13 更新
 
 1. 確認機型、Bootloader 解鎖狀態及可用的還原方式。先將手機和擴容卡的重要資料備份到其他裝置。解鎖 Bootloader 可能清除資料。
-2. 若仍使用舊的 `cheryl_dax1714` 模組，請先停用。若曾另裝相機測試版，更新後請確認它沒有覆蓋內建版本。
-3. 使用相容的 Recovery 安裝上方完整 A/B OTA ZIP。檔名中的 `TEST` 表示此修正已在單機驗證。純淨版未內建 Root，不需另外刷入 boot 映像檔。GitHub 自動產生的 Source code 壓縮檔和 `source-patches.zip` 都不是刷機包。
+2. 若仍使用0435 的 `cheryl_dap0435` 或舊的 `cheryl_dax1714` 模組，請先停用。若曾另裝相機測試版，更新後請確認它沒有覆蓋內建版本。
+3. 使用相容的 Recovery 安裝上方完整 A/B OTA ZIP。純淨版未內建 Root，不需另外刷入 boot 映像檔。GitHub 自動產生的 Source code 壓縮檔和 `source-patches.zip` 都不是刷機包。
 4. 開機解鎖後，檢查「設定 → 儲存空間」與移至卡上的 App。若卡片仍未顯示，**請勿格式化或忘記卡片**，保留錯誤訊息並回報。
 
 首次將卡片格式化為內部儲存空間會清空卡片，並將它綁定這台手機。需要跨裝置讀取時，請選擇可攜式儲存空間。
 
 ### 選用：Magisk Root
 
-0435 已實測 Magisk 30.6。下載 [0435 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261219-0435-sd-mount-fix-clean/PixelExperience_cheryl-13.0-20261219-0435-clean-boot.img)，在目標手機的 Magisk 選擇「安裝 → 選擇並修補一個檔案」。保留原始映像檔，確認可還原後再依 [Magisk 官方說明](https://topjohnwu.github.io/Magisk/install.html) 操作。若無法進入 Download／Fastboot 模式，請先不要刷入。不同版本的映像檔不可混用，KernelSU Next 已停止支援。
+需要 Root 時，請使用與目前系統相同版本的映像檔。執行 0846 時，下載 [0846 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261220-0846-dolby-toggle-fix-clean/PixelExperience_cheryl-13.0-20261220-0846-clean-boot.img)，在目標手機的 Magisk 選擇「安裝 → 選擇並修補一個檔案」。保留原始映像檔，確認可還原後再依 [Magisk 官方說明](https://topjohnwu.github.io/Magisk/install.html) 操作。若無法進入 Download／Fastboot 模式，請先不要刷入。不同版本的映像檔不可混用，KernelSU Next 已停止支援。
 
 ## 內建功能與歷代修正
 
@@ -35,7 +41,7 @@
 
 ## 原始碼
 
-[核心](source/0435/kernel/razer/msm8998/) · [裝置樹](source/0435/device/razer/cheryl/) · [vold](source/0435/system/vold/) · [系統補丁](source/0435/patches/) · [建置指南](source/0435/README.md)
+[核心](source/0435/kernel/razer/msm8998/) · [裝置樹](source/0435/device/razer/cheryl/) · [vold](source/0435/system/vold/) · [系統補丁](source/0435/patches/) · [建置指南](source/0435/README.md) · [0846 音訊補丁與建置](source/0846/)
 
 請用 Linux 上區分大小寫的檔案系統取用完整核心。只想刷機請下載 Release 的 OTA，不必複製整個倉庫。
 

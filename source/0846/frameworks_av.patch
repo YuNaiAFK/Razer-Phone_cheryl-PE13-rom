@@ -1,0 +1,33 @@
+diff --git a/services/audioflinger/Effects.cpp b/services/audioflinger/Effects.cpp
+index 9ebff0b..8501c9f 100644
+--- a/services/audioflinger/Effects.cpp
++++ b/services/audioflinger/Effects.cpp
+@@ -23,6 +23,7 @@
+ 
+ #include "Configuration.h"
+ #include <utils/Log.h>
++#include <cutils/properties.h>
+ #include <system/audio_effects/effect_aec.h>
+ #include <system/audio_effects/effect_downmix.h>
+ #include <system/audio_effects/effect_dynamicsprocessing.h>
+@@ -2792,6 +2793,20 @@ bool AudioFlinger::EffectChain::isEffectEligibleForBtNrecSuspend(const effect_uu
+ 
+ bool AudioFlinger::EffectChain::isEffectEligibleForSuspend(const effect_descriptor_t& desc)
+ {
++    // On cheryl the per-track Qualcomm music listener can leave the global
++    // DAP suspended when the user turns it back on during playback.
++    static constexpr effect_uuid_t kCherylDap = {
++            0x9d4921da, 0x8225, 0x4f29, 0xaefa, {0x39, 0x53, 0x7a, 0x04, 0xbc, 0xaa}};
++    if (mSessionId == AUDIO_SESSION_OUTPUT_MIX &&
++            memcmp(&desc.uuid, &kCherylDap, sizeof(kCherylDap)) == 0) {
++        static const bool isCheryl = [] {
++            char device[PROPERTY_VALUE_MAX];
++            property_get("ro.product.device", device, "");
++            return strcmp(device, "cheryl") == 0;
++        }();
++        if (isCheryl) return false;
++    }
++
+     // auxiliary effects and visualizer are never suspended on output mix
+     if ((mSessionId == AUDIO_SESSION_OUTPUT_MIX) &&
+         (((desc.flags & EFFECT_FLAG_TYPE_MASK) == EFFECT_FLAG_TYPE_AUXILIARY) ||
