@@ -1,8 +1,26 @@
 # Razer Phone 第一代｜PixelExperience 13
 
-**0846 · 2026 年 12 月 20 日**　適用於 Razer Phone 第一代（`cheryl`），不適用於 Razer Phone 2（`aura`）。這是以 Android 13（API 33）與 Linux 4.4.302 為基礎的非官方移植版。
+**1438 · 2026 年 12 月 21 日**　適用於 Razer Phone 第一代（`cheryl`），不適用於 Razer Phone 2（`aura`）。這是以 Android 13（API 33）與 Linux 4.4.302 為基礎的非官方移植版。
 
-**[下載 0846 完整刷機包（1.51 GB）](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261220-0846-dolby-toggle-fix-clean/PixelExperience_cheryl-13.0-20261220-0846-DOLBY-TOGGLE-FIX-CLEAN-UNOFFICIAL.zip)**　·　[0846 發布說明](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261220-0846-dolby-toggle-fix-clean)　·　[歷代版本](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases)　·　[原始碼與建置](source/0846/)
+**[下載 1438 完整刷機包（1.51 GB）](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261221-1438-battery-id-fix-clean/PixelExperience_cheryl-13.0-20261221-1438-BATTERY-ID-FIX-CLEAN-UNOFFICIAL.zip)**　·　[1438 發布說明](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261221-1438-battery-id-fix-clean)　·　[歷代版本](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases)　·　[原始碼與建置](source/1438/)
+
+## 1438 修正電池識別與容量讀值
+
+參照原廠 7083 的電池識別流程，修正部分手機顯示 `Unknown Battery`、容量讀值為 0 的問題。只有在原本的查找失敗，且實測阻值介於 **236–244 kΩ** 時，才改用 240 kΩ 的原廠參數重試。系統仍保留實測阻值，未修改關機電源管理或充電曲線。
+
+### 實機驗證範圍
+
+在一台執行 0846 的 RCL PVT 手機上測試本版核心。實測阻值為 236 kΩ，修正後成功載入 FIH RCL 4000 mAh 電池參數。
+
+| 電量計讀值 | 修正前 | 修正後 |
+| --- | ---: | ---: |
+| 設計容量 | 0 mAh | 4068 mAh |
+| 滿充容量 | 0 mAh | 4068 mAh |
+| 剩餘電量計數器 | 0 mAh | 約 1791 mAh |
+
+4068 mAh 是電量計回報值，不能據此判定電池健康度。**尚未驗證關機耗電是否改善。** 測試核心首次重新啟動後未自動連回 ADB，拔線並按電源鍵冷開機後完成驗證。本版完整 OTA 尚未刷入實機。
+
+若更換過電池，請先確認電池規格與原廠相容。載入參數時，電量計可能重設學習值及循環次數。
 
 ## 0846 修正播放中重新開啟 Dolby Atmos 後音效失效
 
@@ -40,7 +58,7 @@
 
 ### 選用：Magisk Root
 
-需要 Root 時，請使用與目前系統相同版本的映像檔。執行 0846 時，下載 [0846 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261220-0846-dolby-toggle-fix-clean/PixelExperience_cheryl-13.0-20261220-0846-clean-boot.img)，在目標手機的 Magisk 選擇「安裝 → 選擇並修補一個檔案」。保留原始映像檔，確認可還原後再依 [Magisk 官方說明](https://topjohnwu.github.io/Magisk/install.html) 操作。若無法進入 Download／Fastboot 模式，請先不要刷入。不同版本的映像檔不可混用，KernelSU Next 已停止支援。
+需要 Root 時，請使用與目前系統相同版本的映像檔。執行 1438 時，下載 [1438 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261221-1438-battery-id-fix-clean/PixelExperience_cheryl-13.0-20261221-1438-clean-boot.img)，在目標手機的 Magisk 選擇「安裝 → 選擇並修補一個檔案」。保留原始映像檔，確認可還原後再依 [Magisk 官方說明](https://topjohnwu.github.io/Magisk/install.html) 操作。若無法進入 Download／Fastboot 模式，請先不要刷入。不同版本的映像檔不可混用，KernelSU Next 已停止支援。
 
 ## 內建功能與歷代修正
 
@@ -52,7 +70,7 @@
 
 ## 原始碼
 
-[核心](source/0435/kernel/razer/msm8998/) · [裝置樹](source/0435/device/razer/cheryl/) · [vold](source/0435/system/vold/) · [系統補丁](source/0435/patches/) · [建置指南](source/0435/README.md) · [0846 音訊補丁與建置](source/0846/)
+[核心](source/0435/kernel/razer/msm8998/) · [裝置樹](source/0435/device/razer/cheryl/) · [vold](source/0435/system/vold/) · [系統補丁](source/0435/patches/) · [建置指南](source/0435/README.md) · [0846 音訊補丁與建置](source/0846/) · [1438 電池識別補丁與建置](source/1438/)
 
 請用 Linux 上區分大小寫的檔案系統取用完整核心。只想刷機請下載 Release 的 OTA，不必複製整個倉庫。
 
