@@ -1,8 +1,18 @@
 # Razer Phone 第一代｜PixelExperience 13
 
-**1438 · 2026 年 12 月 21 日**　適用於 Razer Phone 第一代（`cheryl`），不適用於 Razer Phone 2（`aura`）。這是以 Android 13（API 33）與 Linux 4.4.302 為基礎的非官方移植版。
+**1521 · 2026 年 12 月 21 日**　適用於 Razer Phone 第一代（`cheryl`），不適用於 Razer Phone 2（`aura`）。這是以 Android 13（API 33）與 Linux 4.4.302 為基礎的非官方移植版。
 
-**[下載 1438 完整刷機包（1.51 GB）](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261221-1438-battery-id-fix-clean/PixelExperience_cheryl-13.0-20261221-1438-BATTERY-ID-FIX-CLEAN-UNOFFICIAL.zip)**　·　[1438 發布說明](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261221-1438-battery-id-fix-clean)　·　[歷代版本](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases)　·　[原始碼與建置](source/1438/)
+**[下載 1521 完整刷機包](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261221-1521-battery-id-retry-clean/PixelExperience_cheryl-13.0-20261221-1521-BATTERY-ID-RETRY-CLEAN-UNOFFICIAL.zip)**　·　[1521 發布說明](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261221-1521-battery-id-retry-clean)　·　[歷代版本](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases)　·　[原始碼與建置](source/1521/)
+
+## 1521｜修正 213 kΩ 時無法識別電池的問題
+
+僅適用於 Razer Phone 第一代（`cheryl`）。完整 OTA 為純淨版，不含 Root。
+
+1438 只有在 236–244 kΩ 時才會重試，因此測得 213 kΩ 時仍可能顯示未知電池或容量為零。1521 參照原廠 7083 的備用流程，在一般查找失敗時改以 240 kΩ 查找原廠參數，仍顯示實測阻值。充電曲線與關機電源管理均未變更。
+
+**實機驗證**：一台執行 1438 的 RCL PVT 手機換上修正核心後，連續重新啟動三次，均測得 213 kΩ、載入 FIH RCL 4000 mAh 參數，電量顯示 70%。設計容量與滿充容量均回報 4068 mAh，剩餘電量計數器約 2513–2514 mAh。這些讀值不能用來判定電池健康度。1521 完整 OTA 尚未刷入實機。
+
+**刷入前**請備份重要資料。更換過電池的手機請先確認規格與原廠相容；載入電池參數可能重設電量計學習值和循環次數。
 
 ## 1438 修正電池識別與容量讀值
 
@@ -10,7 +20,7 @@
 
 ### 實機驗證範圍
 
-在一台執行 0846 的 RCL PVT 手機上測試本版核心。實測阻值為 236 kΩ，修正後成功載入 FIH RCL 4000 mAh 電池參數。
+在一台執行 0846 的 RCL PVT 手機上測試1438 核心。實測阻值為 236 kΩ，修正後成功載入 FIH RCL 4000 mAh 電池參數。
 
 | 電量計讀值 | 修正前 | 修正後 |
 | --- | ---: | ---: |
@@ -18,7 +28,7 @@
 | 滿充容量 | 0 mAh | 4068 mAh |
 | 剩餘電量計數器 | 0 mAh | 約 1791 mAh |
 
-4068 mAh 是電量計回報值，不能據此判定電池健康度。**尚未驗證關機耗電是否改善。** 測試核心首次重新啟動後未自動連回 ADB，拔線並按電源鍵冷開機後完成驗證。本版完整 OTA 尚未刷入實機。
+4068 mAh 是電量計回報值，不能據此判定電池健康度。**尚未驗證關機耗電是否改善。** 測試核心首次重新啟動後未自動連回 ADB，拔線並按電源鍵冷開機後完成驗證。當時僅測試核心。
 
 若更換過電池，請先確認電池規格與原廠相容。載入參數時，電量計可能重設學習值及循環次數。
 
@@ -58,7 +68,7 @@
 
 ### 選用：Magisk Root
 
-需要 Root 時，請使用與目前系統相同版本的映像檔。執行 1438 時，下載 [1438 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261221-1438-battery-id-fix-clean/PixelExperience_cheryl-13.0-20261221-1438-clean-boot.img)，在目標手機的 Magisk 選擇「安裝 → 選擇並修補一個檔案」。保留原始映像檔，確認可還原後再依 [Magisk 官方說明](https://topjohnwu.github.io/Magisk/install.html) 操作。若無法進入 Download／Fastboot 模式，請先不要刷入。不同版本的映像檔不可混用，KernelSU Next 已停止支援。
+需要 Root 時，請使用與目前系統相同版本的映像檔。執行 1521 時，下載 [1521 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261221-1521-battery-id-retry-clean/PixelExperience_cheryl-13.0-20261221-1521-clean-boot.img)，在目標手機的 Magisk 選擇「安裝 → 選擇並修補一個檔案」。保留原始映像檔，確認可還原後再依 [Magisk 官方說明](https://topjohnwu.github.io/Magisk/install.html) 操作。若無法進入 Download／Fastboot 模式，請先不要刷入。不同版本的映像檔不可混用，KernelSU Next 已停止支援。
 
 ## 內建功能與歷代修正
 
@@ -70,7 +80,7 @@
 
 ## 原始碼
 
-[核心](source/0435/kernel/razer/msm8998/) · [裝置樹](source/0435/device/razer/cheryl/) · [vold](source/0435/system/vold/) · [系統補丁](source/0435/patches/) · [建置指南](source/0435/README.md) · [0846 音訊補丁與建置](source/0846/) · [1438 電池識別補丁與建置](source/1438/)
+[核心](source/0435/kernel/razer/msm8998/) · [裝置樹](source/0435/device/razer/cheryl/) · [vold](source/0435/system/vold/) · [系統補丁](source/0435/patches/) · [建置指南](source/0435/README.md) · [0846 音訊補丁與建置](source/0846/) · [1438 電池識別補丁與建置](source/1438/) · [1521 電池識別重試補丁與建置](source/1521/)
 
 請用 Linux 上區分大小寫的檔案系統取用完整核心。只想刷機請下載 Release 的 OTA，不必複製整個倉庫。
 

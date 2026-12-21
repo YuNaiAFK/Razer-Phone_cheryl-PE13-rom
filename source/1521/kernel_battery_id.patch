@@ -1,0 +1,29 @@
+diff --git a/drivers/power/supply/qcom/qpnp-fg-gen3.c b/drivers/power/supply/qcom/qpnp-fg-gen3.c
+index f34c8d18..e3f44a3a 100644
+--- a/drivers/power/supply/qcom/qpnp-fg-gen3.c
++++ b/drivers/power/supply/qcom/qpnp-fg-gen3.c
+@@ -996,6 +996,24 @@ static int fg_get_batt_profile(struct fg_chip *chip)
+ 	if (IS_ERR(profile_node))
+ 		return PTR_ERR(profile_node);
+ 
++#ifdef CONFIG_MACH_RCL
++	/*
++	 * RCL 7083 retries the stock 240 kOhm profile on a lookup miss.
++	 * Do not gate this retry on a second ADC tolerance window: the
++	 * measured ID can vary between boots. Keep the actual ID visible.
++	 */
++	if (!profile_node && chip->batt_id_ohms > 0 && !chip->battery_missing &&
++	    of_get_available_child_count(batt_node) == 1 &&
++	    !is_debug_batt_id(chip)) {
++		pr_info("RCL: measured %d ohms, retrying 240 kOhm profile\n",
++			chip->batt_id_ohms);
++		profile_node = of_batterydata_get_best_profile(batt_node,
++							      240, NULL);
++		if (IS_ERR(profile_node))
++			return PTR_ERR(profile_node);
++	}
++#endif
++
+ 	if (!profile_node) {
+ 		pr_err("couldn't find profile handle\n");
+ 		return -ENODATA;
