@@ -1,0 +1,172 @@
+--- a/drivers/power/supply/qcom/smb-lib.c
++++ b/drivers/power/supply/qcom/smb-lib.c
+@@ -1706,8 +1706,6 @@
+ 		val->intval = POWER_SUPPLY_CHARGE_TYPE_NONE;
+ 	}
+ 
+-	dev_info_ratelimited(chg->dev, "PPSDIAG charge_type=%d phase_reg=0x%02x pd_active=%d\n",
+-			val->intval, stat, chg->pd_active);
+ 	return rc;
+ }
+ 
+@@ -1785,8 +1783,6 @@
+ 		return rc;
+ 	}
+ 	val->intval = (stat & SOFT_ILIMIT_BIT) || chg->is_hdc;
+-	dev_info_ratelimited(chg->dev, "PPSDIAG input_limited=%d aicl_reg=0x%02x hdc=%d pd_active=%d\n",
+-			val->intval, stat, chg->is_hdc, chg->pd_active);
+ 	return 0;
+ }
+ 
+--- a/drivers/usb/pd/policy_engine.c
++++ b/drivers/usb/pd/policy_engine.c
+@@ -655,10 +655,25 @@
+ 	int max_current;
+ 	bool mismatch = false;
+ 	u8 type;
+-	u32 pdo = pd->received_pdos[pdo_pos - 1];
++	u32 pdo;
++	int i;
++
++	if (pdo_pos < 1 || pdo_pos > PD_MAX_DATA_OBJ)
++		return -EINVAL;
++
++	/* Unadvertised entries are zero-filled, not fixed 0 V PDOs. */
++	for (i = 0; i < pdo_pos; i++)
++		if (!pd->received_pdos[i])
++			return -EINVAL;
++
++	pdo = pd->received_pdos[pdo_pos - 1];
+ 
+ 	type = PD_SRC_PDO_TYPE(pdo);
+ 	if (type == PD_SRC_PDO_TYPE_FIXED) {
++		if (!PD_SRC_PDO_FIXED_VOLTAGE(pdo) ||
++		    !PD_SRC_PDO_FIXED_MAX_CURR(pdo))
++			return -EINVAL;
++
+ 		curr = max_current = pd_limit_sink_ma(pd,
+ 				PD_SRC_PDO_FIXED_VOLTAGE(pdo) * 50000,
+ 				PD_SRC_PDO_FIXED_MAX_CURR(pdo) * 10);
+@@ -677,17 +692,20 @@
+ 		pd->rdo = PD_RDO_FIXED(pdo_pos, 0, mismatch, 1, 1, curr / 10,
+ 				max_current / 10);
+ 	} else if (type == PD_SRC_PDO_TYPE_AUGMENTED) {
+-		if ((uv / 100000) > PD_APDO_MAX_VOLT(pdo) ||
+-			(uv / 100000) < PD_APDO_MIN_VOLT(pdo) ||
+-			(ua / 50000) > PD_APDO_MAX_CURR(pdo) || (ua < 0)) {
++		if (PD_APDO_PPS(pdo) || !PD_APDO_MIN_VOLT(pdo) ||
++		    uv > PD_APDO_MAX_VOLT(pdo) * 100000 ||
++		    uv < PD_APDO_MIN_VOLT(pdo) * 100000 ||
++		    ua < 50000 || ua > PD_APDO_MAX_CURR(pdo) * 50000) {
+ 			usbpd_err(&pd->dev, "uv (%d) and ua (%d) out of range of APDO\n",
+ 					uv, ua);
+ 			return -EINVAL;
+ 		}
+ 
+-		/* Keep the hardware vote identical to the 50 mA RDO units. */
+-		if (IS_ENABLED(CONFIG_MACH_RCL))
+-			ua = pd_limit_sink_ma(pd, uv, ua / 1000) / 50 * 50000;
++		/* Use the same 20 mV / 50 mA steps for the RDO and charger. */
++		uv = uv / 20000 * 20000;
++		ua = pd_limit_sink_ma(pd, uv, ua / 1000) / 50 * 50000;
++		if (!ua)
++			return -EINVAL;
+ 		curr = ua / 1000;
+ 		pd->requested_voltage = uv;
+ 		pd->rdo = PD_RDO_AUGMENTED(pdo_pos, mismatch, 1, 1,
+@@ -744,9 +762,7 @@
+ 	}
+ 
+ 	/* Select the first PDO (vSafe5V) immediately. */
+-	pd_select_pdo(pd, 1, 0, 0);
+-
+-	return 0;
++	return pd_select_pdo(pd, 1, 0, 0);
+ }
+ 
+ static void pd_send_hard_reset(struct usbpd *pd)
+@@ -2364,7 +2380,7 @@
+ 				ret = power_supply_get_property(pd->usb_psy,
+ 					POWER_SUPPLY_PROP_PD_CURRENT_MAX, &val);
+ 				if (!ret &&
+-					pd->requested_current < val.intval) {
++					pd->requested_current * 1000 < val.intval) {
+ 					val.intval =
+ 						pd->requested_current * 1000;
+ 					power_supply_set_property(pd->usb_psy,
+@@ -3463,49 +3479,39 @@
+ 	int src_cap_id = -1;
+ 	int pdo = -1, uv = 0, ua = 0;
+ 	int ret;
+-	const char *reason = "applied";
+ 
+ 	mutex_lock(&pd->swap_lock);
+ 
+ 	/* Only allowed if we are already in explicit sink contract */
+ 	if (pd->current_state != PE_SNK_READY || !is_sink_tx_ok(pd)) {
+ 		usbpd_err(&pd->dev, "select_pdo: Cannot select new PDO yet\n");
+-		reason = "not-ready-or-tx-blocked";
+ 		ret = -EBUSY;
+ 		goto out;
+ 	}
+ 
+ 	ret = sscanf(buf, "%d %d %d %d", &src_cap_id, &pdo, &uv, &ua);
+ 	if (ret != 2 && ret != 4) {
+-		reason = "invalid-format";
+ 		usbpd_err(&pd->dev, "select_pdo: Must specify <src cap id> <PDO> [<uV> <uA>]\n");
+ 		ret = -EINVAL;
+ 		goto out;
+ 	}
+ 
+ 	if (src_cap_id != pd->src_cap_id) {
+-		reason = "stale-source-capabilities";
+ 		usbpd_err(&pd->dev, "select_pdo: src_cap_id mismatch.  Requested:%d, current:%d\n",
+ 				src_cap_id, pd->src_cap_id);
+ 		ret = -EINVAL;
+ 		goto out;
+ 	}
+ 
+-	if (pdo < 1 || pdo > 7) {
+-		reason = "invalid-pdo";
++	if (pdo < 1 || pdo > PD_MAX_DATA_OBJ) {
+ 		usbpd_err(&pd->dev, "select_pdo: invalid PDO:%d\n", pdo);
+ 		ret = -EINVAL;
+ 		goto out;
+ 	}
+ 
+ 	ret = pd_select_pdo(pd, pdo, uv, ua);
+-	if (ret) {
+-		reason = "request-validation";
++	if (ret)
+ 		goto out;
+-	}
+-
+-	dev_info_ratelimited(dev, "PPSDIAG request pdo=%d uv=%d ua=%d active_pdo=%d active_uv=%d\n",
+-			pdo, uv, ua, pd->selected_pdo, pd->current_voltage);
+ 
+ 	reinit_completion(&pd->is_ready);
+ 	pd->send_request = true;
+@@ -3515,7 +3521,6 @@
+ 	if (!wait_for_completion_timeout(&pd->is_ready,
+ 			msecs_to_jiffies(1000))) {
+ 		usbpd_err(&pd->dev, "select_pdo: request timed out\n");
+-		reason = "transition-timeout";
+ 		ret = -ETIMEDOUT;
+ 		goto out;
+ 	}
+@@ -3523,15 +3528,11 @@
+ 	/* determine if request was accepted/rejected */
+ 	if (pd->selected_pdo != pd->requested_pdo ||
+ 			pd->current_voltage != pd->requested_voltage) {
+-		reason = "request-not-applied";
+ 		usbpd_err(&pd->dev, "select_pdo: request rejected\n");
+ 		ret = -EINVAL;
+ 	}
+ 
+ out:
+-	dev_info_ratelimited(dev, "PPSDIAG result=%s rc=%d pdo=%d uv=%d ua=%d active_pdo=%d active_uv=%d state=%d\n",
+-			reason, ret, pdo, uv, ua, pd->selected_pdo,
+-			pd->current_voltage, pd->current_state);
+ 	pd->send_request = false;
+ 	mutex_unlock(&pd->swap_lock);
+ 	return ret ? ret : size;

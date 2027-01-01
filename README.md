@@ -1,8 +1,28 @@
 # Razer Phone 第一代｜PixelExperience 13
 
-**1521 · 2026 年 12 月 21 日**　適用於 Razer Phone 第一代（`cheryl`），不適用於 Razer Phone 2（`aura`）。這是以 Android 13（API 33）與 Linux 4.4.302 為基礎的非官方移植版。
+**1649 · 2027 年 1 月 1 日**　適用於 Razer Phone 第一代（`cheryl`），不適用於 Razer Phone 2（`aura`）。這是以 Android 13（API 33）與 Linux 4.4.302 為基礎的非官方移植版。
 
-**[下載 1521 完整刷機包](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261221-1521-battery-id-retry-clean/PixelExperience_cheryl-13.0-20261221-1521-BATTERY-ID-RETRY-CLEAN-UNOFFICIAL.zip)**　·　[1521 發布說明](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20261221-1521-battery-id-retry-clean)　·　[歷代版本](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases)　·　[原始碼與建置](source/1521/)
+**[下載 1649 完整刷機包](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20270101-1649-pd-pps-clean/PixelExperience_cheryl-13.0-20270101-1649-PD-PPS-CLEAN-UNOFFICIAL.zip)**　·　[1649 發布說明](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/tag/pe13-cheryl-20270101-1649-pd-pps-clean)　·　[歷代版本](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases)　·　[原始碼與建置](source/1649/)
+
+## 1649｜修正 USB PD 與 PPS 充電協商
+
+適用於 Razer Phone 第一代（`cheryl`），不適用於第二代（`aura`）。完整 A/B OTA 為純淨版，未內建 Root。
+
+- 統一 PD 電流比較單位，避免把提高電流誤判為降流。
+- PPS 請求與驅動程式記錄使用相同的 20 mV 電壓與 50 mA 電流步進。
+- 拒絕充電器未提供的檔位及超出範圍的請求，移除多餘的 `PPSDIAG` 日誌。保留原廠 7083 充電曲線與 1521 電池識別機制。
+
+### 1649 實機測試
+
+一台 RCL PVT 測試機從 1438 保留資料升級至 1649，略過 OTA 安裝後的編譯最佳化。使用同版開機映像檔重新取得 Magisk 30.6 Root。首次開機解鎖後，原本設為內部儲存空間的 microSD 自動掛載。
+
+| 測試項目 | 結果 |
+| --- | --- |
+| 固定電壓 PD | 電腦端協商為 5 V／3 A；牆充先協商為 5 V／2 A。 |
+| PPS 牆充 | 自動切換至第 6 檔（5–11 V、最高 3 A），請求電壓由 5.14 V 降至 5.12 V，再降至 5.10 V。 |
+| 充電電流 | 電量 90%、電池溫度 36°C 時，PPS 請求為 3 A，電池端實測約 944–981 mA。未測試低電量時的最高功率。 |
+| 電池識別 | 實測 213 kΩ，成功以 240 kΩ 備用查找載入 FIH RCL 4000 mAh 參數。 |
+| 電量計 | 設計容量 4068 mAh，學習滿充容量 3661 mAh，剩餘電量計數器約 3134 mAh。學習值不能直接視為電池健康度。 |
 
 ## 1521｜修正 213 kΩ 時無法識別電池的問題
 
@@ -68,7 +88,7 @@
 
 ### 選用：Magisk Root
 
-需要 Root 時，請使用與目前系統相同版本的映像檔。執行 1521 時，下載 [1521 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20261221-1521-battery-id-retry-clean/PixelExperience_cheryl-13.0-20261221-1521-clean-boot.img)，在目標手機的 Magisk 選擇「安裝 → 選擇並修補一個檔案」。保留原始映像檔，確認可還原後再依 [Magisk 官方說明](https://topjohnwu.github.io/Magisk/install.html) 操作。若無法進入 Download／Fastboot 模式，請先不要刷入。不同版本的映像檔不可混用，KernelSU Next 已停止支援。
+需要 Root 時，請使用與目前系統相同版本的映像檔。執行 1649 時，下載 [1649 同版乾淨 boot.img](https://github.com/YuNaiAFK/Razer-Phone_cheryl-PE13-rom/releases/download/pe13-cheryl-20270101-1649-pd-pps-clean/PixelExperience_cheryl-13.0-20270101-1649-clean-boot.img)，在目標手機的 Magisk 選擇「安裝 → 選擇並修補一個檔案」。保留原始映像檔，確認可還原後再依 [Magisk 官方說明](https://topjohnwu.github.io/Magisk/install.html) 操作。若無法進入 Download／Fastboot 模式，請先不要刷入。不同版本的映像檔不可混用，KernelSU Next 已停止支援。
 
 ## 內建功能與歷代修正
 
@@ -80,7 +100,7 @@
 
 ## 原始碼
 
-[核心](source/0435/kernel/razer/msm8998/) · [裝置樹](source/0435/device/razer/cheryl/) · [vold](source/0435/system/vold/) · [系統補丁](source/0435/patches/) · [建置指南](source/0435/README.md) · [0846 音訊補丁與建置](source/0846/) · [1438 電池識別補丁與建置](source/1438/) · [1521 電池識別重試補丁與建置](source/1521/)
+[核心](source/0435/kernel/razer/msm8998/) · [裝置樹](source/0435/device/razer/cheryl/) · [vold](source/0435/system/vold/) · [系統補丁](source/0435/patches/) · [建置指南](source/0435/README.md) · [0846 音訊補丁與建置](source/0846/) · [1438 電池識別補丁與建置](source/1438/) · [1521 電池識別重試補丁與建置](source/1521/) · [1649 充電補丁與建置](source/1649/)
 
 請用 Linux 上區分大小寫的檔案系統取用完整核心。只想刷機請下載 Release 的 OTA，不必複製整個倉庫。
 
